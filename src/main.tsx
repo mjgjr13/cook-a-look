@@ -5,7 +5,8 @@ import App from "./App.tsx";
 // Self-hosted fonts (no request to Google Fonts; faster and keeps visitor IPs private)
 // Logo wordmark only
 import "@fontsource/cormorant-garamond/600.css";
-// Headings
+// Headings (300 for the large homepage headings)
+import "@fontsource/spectral/300.css";
 import "@fontsource/spectral/400.css";
 import "@fontsource/spectral/400-italic.css";
 import "@fontsource/spectral/500.css";

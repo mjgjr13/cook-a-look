@@ -19,12 +19,12 @@ const steps = [
 const HowItWorks = () => (
   <section className="bg-background section-y">
     <div className="container mx-auto px-5 sm:px-6 lg:px-8">
-      <h2 className="font-serif text-4xl md:text-5xl max-w-xl">How it works</h2>
+      <h2 className="font-serif font-light tracking-[-0.015em] text-4xl md:text-[3.5rem] md:leading-[1.05] max-w-xl">How it works</h2>
       <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-12">
         {steps.map((step, index) => (
           <li key={step.title} className="border-t border-foreground pt-6">
             <span className="text-sm font-semibold text-gold">0{index + 1}</span>
-            <h3 className="mt-3 font-serif text-2xl">{step.title}</h3>
+            <h3 className="mt-3 font-serif font-light text-2xl md:text-[1.75rem]">{step.title}</h3>
             <p className="mt-3 leading-relaxed text-muted-foreground">{step.description}</p>
           </li>
         ))}

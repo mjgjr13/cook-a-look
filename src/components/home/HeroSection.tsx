@@ -8,7 +8,7 @@ const HeroSection = () => (
     <div className="container mx-auto w-full px-5 sm:px-6 lg:px-8 py-10 sm:py-12 lg:pt-8 lg:pb-14">
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-16 items-center">
         <div className="lg:col-span-6">
-          <h1 className="font-serif text-[2.75rem] leading-[1.05] sm:text-6xl lg:text-7xl text-foreground">
+          <h1 className="font-serif font-light text-[2.75rem] leading-[1.05] tracking-[-0.02em] sm:text-6xl lg:text-[5.5rem] lg:leading-[1.02] text-foreground">
             Discover your personal style
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
