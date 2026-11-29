@@ -72,11 +72,12 @@ const FeaturedAdvisors = () => {
             <Loader2 className="w-8 h-8 animate-spin text-gold" />
           </div>
         ) : advisors && advisors.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          // On phones the cards sit in a swipeable row; the next card peeks in so it reads as scrollable.
+          <div className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
             {advisors.map((advisor, index) => (
               <article
                 key={advisor.id}
-                className="group flex flex-col bg-background border border-border overflow-hidden transition-colors can-hover:hover:border-foreground cursor-pointer"
+                className="group flex w-[82%] shrink-0 snap-start flex-col sm:w-auto bg-background border border-border overflow-hidden transition-colors can-hover:hover:border-foreground cursor-pointer"
                 onClick={() => handleCardClick(advisor.id)}
               >
                 <div className="relative aspect-[4/5] overflow-hidden bg-muted">
