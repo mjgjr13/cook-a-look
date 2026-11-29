@@ -67,6 +67,7 @@ export default {
         silver: "hsl(var(--silver))",
         bronze: "hsl(var(--bronze))",
         cream: "hsl(var(--cream))",
+        beige: "hsl(var(--beige))",
         charcoal: "hsl(var(--charcoal))",
         "warm-white": "hsl(var(--warm-white))",
         sidebar: {

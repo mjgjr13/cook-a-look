@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 // Full-width, centered section in the site's own palette (not a floating box),
 // so it reads as part of the page and stays visually separate from the footer.
 const CTASection = () => (
-  <section className="bg-card border-t border-border">
+  <section className="bg-beige">
     <div className="container mx-auto px-5 sm:px-6 lg:px-8 section-y">
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-sm font-semibold text-gold">For Stylists</p>

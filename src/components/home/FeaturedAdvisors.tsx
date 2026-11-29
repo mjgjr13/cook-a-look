@@ -53,7 +53,7 @@ const FeaturedAdvisors = () => {
   };
 
   return (
-    <section className="section-y bg-card overflow-hidden">
+    <section className="section-y bg-beige overflow-hidden">
       <div className="container mx-auto px-5 sm:px-6 lg:px-8">
         <div className="mb-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
