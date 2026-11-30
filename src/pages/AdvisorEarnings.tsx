@@ -32,6 +32,7 @@ interface Payment {
   amount: number;
   advisor_payout: number;
   platform_fee: number;
+  fee_percent?: number | null;
   tax_amount: number;
   total_amount: number;
   status: string;
@@ -285,8 +286,10 @@ const AdvisorEarnings = () => {
                         <TableRow>
                           <TableHead>Date</TableHead>
                           <TableHead>Session Total</TableHead>
+                          <TableHead>Fee</TableHead>
                           <TableHead>Your Earnings</TableHead>
                           <TableHead>Payout</TableHead>
+                          <TableHead className="sr-only">Help</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -296,10 +299,24 @@ const AdvisorEarnings = () => {
                               {format(new Date(payment.booking?.slot?.start_time || payment.created_at), "MMM d, yyyy")}
                             </TableCell>
                             <TableCell>${Number(payment.amount).toFixed(2)}</TableCell>
+                            <TableCell className="text-muted-foreground">
+                              ${(Number(payment.amount) - payoutOf(payment)).toFixed(2)}
+                              {payment.fee_percent != null && ` (${Number(payment.fee_percent)}%)`}
+                            </TableCell>
                             <TableCell className="font-semibold text-green-600">
                               ${payoutOf(payment).toFixed(2)}
                             </TableCell>
                             <TableCell>{payoutBadge(payment)}</TableCell>
+                            <TableCell>
+                              {Date.now() - new Date(payment.created_at).getTime() < 90 * 24 * 60 * 60 * 1000 && (
+                                <a
+                                  className="text-xs text-gold hover:underline whitespace-nowrap"
+                                  href={`mailto:info@cookalook.com?subject=${encodeURIComponent(`Payout question (booking ${payment.booking_id})`)}&body=${encodeURIComponent(`Booking: ${payment.booking_id}\nPayment: ${payment.id}\n\nMy question:\n`)}`}
+                                >
+                                  Question?
+                                </a>
+                              )}
+                            </TableCell>
                           </TableRow>
                         ))}
                       </TableBody>
@@ -357,7 +374,7 @@ const AdvisorEarnings = () => {
               <ul className="text-sm text-muted-foreground space-y-2">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
-                  You keep 85% of each session price on pay as you go, or 90% to 93% on a monthly plan (see Your plan above). Card processing is included.
+                  You keep 85% of each session price on Pay as you go, 88% on Growth or 91% on Pro (see Your plan above). Card processing is included.
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />

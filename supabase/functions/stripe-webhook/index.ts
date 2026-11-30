@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { confirmPaidCheckoutSession } from "../_shared/confirmPayment.ts";
+import { saveAdvisorSubscription } from "../_shared/fees.ts";
 
 // Server-to-server endpoint: Stripe calls this directly, not the browser.
 // No CORS handling and no Supabase JWT - authenticity is verified via the
@@ -119,7 +120,8 @@ serve(async (req) => {
 
       // Advisor monthly plans (advisor-plan function). Started, switched,
       // renewed, failed or cancelled: keep advisor_subscriptions in step, so the
-      // per-booking fee is right. A cancelled or unpaid plan falls back to 15%.
+      // per-booking fee is right. A failed renewal keeps the lower fee for 7 days
+      // while Stripe retries; a cancelled or unpaid plan falls back to 15%.
       case "customer.subscription.created":
       case "customer.subscription.updated":
       case "customer.subscription.deleted": {
@@ -131,24 +133,13 @@ serve(async (req) => {
           // Only end the plan if this is still the advisor's current subscription
           // (a late event for an older one must not cancel a newer plan).
           const { error } = await supabaseAdmin.from("advisor_subscriptions")
-            .update({ status: "canceled", cancel_at_period_end: false, updated_at: new Date().toISOString() })
+            .update({ status: "canceled", cancel_at_period_end: false, past_due_since: null, updated_at: new Date().toISOString() })
             .eq("advisor_id", advisorId)
             .eq("stripe_subscription_id", sub.id);
           if (error) throw error;
           return ok();
         }
-        const periodEnd = sub.items?.data?.[0]?.current_period_end;
-        const { error } = await supabaseAdmin.from("advisor_subscriptions").upsert({
-          advisor_id: advisorId,
-          plan_id: planId,
-          status: sub.status,
-          stripe_customer_id: typeof sub.customer === "string" ? sub.customer : sub.customer?.id,
-          stripe_subscription_id: sub.id,
-          current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
-          cancel_at_period_end: !!sub.cancel_at_period_end,
-          updated_at: new Date().toISOString(),
-        });
-        if (error) throw error;
+        await saveAdvisorSubscription(supabaseAdmin, advisorId, sub);
         return ok();
       }
 

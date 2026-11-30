@@ -1,30 +1,32 @@
 ---
 name: Platform fee structure
-description: Pay as you go (15%) or one of three monthly plans (Starter/Growth/Studio) with lower per-booking fees; maths and guardrails
+description: Pay as you go (15%), Growth ($49 + 12%) or Pro ($149 + 9%); why these numbers, grace period, recommendation rules
 type: feature
 ---
 
-Advisors set an **hourly rate**, minimum **$35** (`MIN_HOURLY_RATE`, DB check `profiles_price_min_check`; below $35 a foreign-card booking can cost more to process than the fee). Raised from $25 on 2026-11-30. Clients book 1, 2 or 3 hours (max 3 per booking). Total = hourly rate × hours.
+Advisors set an **hourly rate**, minimum **$35** (`MIN_HOURLY_RATE`, DB check `profiles_price_min_check`; below $35 a foreign-card booking can cost more to process than the fee). Clients book 1, 2 or 3 hours.
 
-## Plans (added 2026-11-30)
+## Plans (decided 2026-11-30 after a full pricing review)
 
-| Plan | Monthly (USD) | Fee per booking | Cheapest when monthly bookings are |
-|---|---|---|---|
-| Pay as you go | $0 | 15% | under ~$580 |
-| Starter | $29 | 10% | ~$580 – $2,500 |
-| Growth | $79 | 8% | ~$2,500 – $12,000 |
-| Studio | $199 | 7% | over ~$12,000 |
+| Plan | Monthly (USD) | Fee per booking | Cheapest when monthly bookings are | Perks (delivered manually) |
+|---|---|---|---|---|
+| Pay as you go | $0 | 15% | under $1,633 | none |
+| Growth | $49 | 12% | $1,633 to $3,333 | priority email support (1 business day) |
+| Pro | $149 | 9% | over $3,333 | priority support + quarterly profile/pricing review with the founder |
 
-The fee is a percentage of the session price (tax and any client booking fee excluded), using the advisor's plan **at the moment the client pays**. It's stored on each payment (`payments.fee_percent`). Stripe processing comes out of the platform's share.
+The fee is a percentage of the session price (tax and any client booking fee excluded), using the advisor's plan **at the moment the client pays**, stored per payment in `payments.fee_percent`. Stripe processing comes out of the platform's share.
 
-Code: plans are defined twice and must change together: `src/lib/fees.ts` (website) and `supabase/functions/_shared/fees.ts` (what payments charge). Subscriptions: `advisor-plan` edge function (Stripe Checkout in subscription mode, switch, cancel at period end, billing portal) and `stripe-webhook` (`customer.subscription.*` → `advisor_subscriptions`). Only `active`/`trialing` earn the lower fee; `past_due`, `unpaid`, `canceled` fall back to 15%. Stripe prices are created on first use by lookup key `cal_advisor_plan_<id>_<price>usd_v1`; bump the version if a price changes.
+Code: plans are defined twice and must change together: `src/lib/fees.ts` (website, perks, recommendation rule) and `supabase/functions/_shared/fees.ts` (charging, grace period, saving subscriptions). Subscriptions: `advisor-plan` edge function (Checkout in subscription mode, switch, cancel at period end, billing portal, status with this month's take-home) and `stripe-webhook` (`customer.subscription.*`). Stripe prices are created on first use by lookup key `cal_advisor_plan_<id>_<price>usd_v1`.
 
-## Why these numbers (guardrails)
+Rules:
+- `active`/`trialing` earn the plan fee. `past_due` keeps it for 7 days from `past_due_since` (first failure), then 15%. `canceled`/`unpaid` = 15%.
+- Upgrades apply immediately (prorated); downgrades to Pay as you go at the end of the paid month. Bookings already paid keep their recorded fee.
+- The dashboard suggests a plan only when it would have saved at least $15 in **each** of the last two calendar months, downgrades included, dismissible for 30 days. Never auto-switches.
 
-Platform cost per booking, worst case = international card (2.9% + 0.8%) + currency conversion (2%, USD charge into CAD balance) + payout (0.25% + $0.25) + $0.30 + Daily video ($0.48/hr after the free 10,000 min) ≈ **5.95% + $0.55 + $0.48/hr**, plus $2/month per active Connect account.
+## Why these numbers
 
-Checked every plan × hourly rates $35–$3,000 × 1–3 hours × 1–240 bookings/month at worst-case cost: the lowest monthly platform profit is still positive (~$0.14 at $35/hr in the worst month). Pay as you go and Starter make money on every single booking. Growth and Studio can lose a few cents on a single cheap 1-hour session under the worst-case card, but the monthly charge always covers it.
+Pricing review (Nov 2026; doc "Cook A Look — Advisor Pricing Review", sheet "Cook A Look — Pricing Model"). Per-booking platform cost at $100: ~$7.13 with today's setup (USD charges converted into a CAD balance: +2%), ~$5.01 with a USD bank account. Lowest commission is 9% so no booking loses money; a flat 7% tier did. On a modelled advisor mix this earns ~37% more contribution than the earlier 4-tier draft (15/10/8/7%) and caps a $30k/month advisor at ~9.5% effective. Re-evaluate once real booking data exists.
 
-Not covered by the fee: a **fully refunded** booking (Stripe keeps its ~3–6% fee) and chargebacks ($15 dispute fee). Adding a USD bank account to Stripe removes the 2% conversion on USD charges and widens every margin.
+Not yet built (see review): paying the kept 10% of a late cancellation to the advisor (today any partial refund blocks the payout), recovering the lost Stripe fee from advisor-caused cancellations, booking-source attribution, monthly recommendation email.
 
-History: until 2026-10-22, bookings after the 9th completed booking in a calendar month were charged 10%. Scrapped; the old `reward_settings` keys and `advisor_monthly_stats.reduced_fee_unlocked` are unused.
+History: flat 15% until Nov 2026; a 10% loyalty tier (after 9 bookings/month) was scrapped 2026-10-22 and its `reward_settings` keys are unused; a 4-tier draft (15/10/8/7%) was never launched.

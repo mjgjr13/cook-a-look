@@ -120,7 +120,7 @@ const TermsOfUse = () => {
                     <strong>Platform Fees.</strong> Cook A Look charges Advisors a service fee on each
                     booking, as a percentage of the session price (excluding taxes and any client booking fee).
                     On "Pay as you go" the fee is fifteen percent (15%) with no monthly charge. Advisors may
-                    instead choose a monthly plan (Starter, Growth or Studio), which carries a monthly
+                    instead choose a monthly plan (Growth or Pro), which carries a monthly
                     subscription charge and a lower per-booking fee. Current plans, prices and the rules for
                     switching and cancelling are set out in the{" "}
                     <a href="/advisor-agreement" className="text-gold hover:underline">Advisor Agreement</a>.

@@ -24,7 +24,7 @@ const PlanComparison = ({ initialRevenue = 1000, currentPlan, renderAction }: Pr
 
   return (
     <div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {ADVISOR_PLANS.map((plan) => {
           const isBest = plan.id === best.id;
           const isCurrent = plan.id === currentPlan;
@@ -49,6 +49,11 @@ const PlanComparison = ({ initialRevenue = 1000, currentPlan, renderAction }: Pr
                 {plan.monthlyUsd === 0 ? "No monthly fee" : `+ $${plan.monthlyUsd} a month`}
               </p>
               <p className="mt-3 text-xs text-muted-foreground">{plan.bestFor}</p>
+              <ul className="mt-3 space-y-1 text-xs">
+                {plan.perks.map((perk) => (
+                  <li key={perk}>{perk}</li>
+                ))}
+              </ul>
               <div className="mt-4 border-t border-border pt-3 text-sm">
                 You'd pay <strong>{money(monthlyCost(plan, revenue))}</strong>
                 <span className="text-muted-foreground"> and keep {money(revenue - monthlyCost(plan, revenue))}</span>
@@ -76,6 +81,7 @@ const PlanComparison = ({ initialRevenue = 1000, currentPlan, renderAction }: Pr
         </div>
       </div>
       <p className="mt-3 text-xs text-muted-foreground">
+        Every plan includes your booking link, calendar, payments, reminders, video, messaging, client list and reviews.
         Card processing is included in every fee: there's nothing extra per booking. Plans are in US dollars, billed
         monthly, and you can switch or cancel any time. Taxes may apply.
       </p>

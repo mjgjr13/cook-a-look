@@ -90,7 +90,9 @@ const AdvisorAgreement = () => {
                 <li>Monthly charges are billed in advance through Stripe and renew each month until you cancel.</li>
                 <li>Moving to a higher plan takes effect straight away; Stripe adjusts the charge for the rest of the month.</li>
                 <li>Moving back to Pay as you go takes effect at the end of the month you've paid for. We don't refund part-months unless the law requires it.</li>
-                <li>If a monthly charge fails, new bookings use the Pay as you go fee until it's paid.</li>
+                <li>If a monthly charge fails, your plan's fee holds for 7 days while it's retried. After that, new bookings use the Pay as you go fee until it's paid.</li>
+                <li>Growth and Pro include priority email support (a reply within 1 business day). Pro also includes a quarterly profile and pricing review.</li>
+                <li>We may suggest a cheaper plan based on your last two months, but we never change your plan for you.</li>
                 <li>Sales taxes may be added to monthly charges and fees where the law requires.</li>
                 <li>We'll give you at least 30 days' notice before changing plan prices or fees.</li>
               </ul>
@@ -105,6 +107,10 @@ const AdvisorAgreement = () => {
               </p>
               <p>
                 If a booking is refunded, disputed or charged back, the matching payout may be held or reversed.
+              </p>
+              <p>
+                Questions about a payout can be raised from your Earnings page within 90 days of the booking. We reply
+                within 5 business days.
               </p>
             </Section>
 

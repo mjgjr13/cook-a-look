@@ -2,10 +2,10 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { getCorsHeaders, getSafeOrigin, handleCorsPreflightRequest } from "../_shared/cors.ts";
-import { ADVISOR_PLANS, planById } from "../_shared/fees.ts";
+import { ADVISOR_PLANS, PAID_PLAN_IDS, planById, planIsInForce, saveAdvisorSubscription } from "../_shared/fees.ts";
 
-// Advisor monthly plans (Starter / Growth / Studio), billed by Stripe.
-//   { action: "status" }                 -> current plan + last 30 days' booking revenue
+// Advisor monthly plans (Growth / Pro), billed by Stripe.
+//   { action: "status" }                 -> current plan, this month's take-home, last 2 months' bookings
 //   { action: "subscribe", plan }        -> { url } Stripe Checkout to start a plan
 //   { action: "switch", plan }           -> changes an existing plan right away (prorated)
 //   { action: "cancel" }                 -> back to pay as you go at the end of the paid month
@@ -15,7 +15,6 @@ import { ADVISOR_PLANS, planById } from "../_shared/fees.ts";
 // this function also writes the row straight away so the dashboard is current.
 
 type Admin = ReturnType<typeof createClient>;
-const PAID_PLAN_IDS = ["starter", "growth", "studio"];
 const LIVE_STATUSES = ["active", "trialing", "past_due", "incomplete"];
 
 const json = (body: unknown, cors: Record<string, string>, status = 200) =>
@@ -36,22 +35,6 @@ async function priceFor(stripe: Stripe, planId: string): Promise<string> {
     product_data: { name: `Cook A Look advisor plan: ${plan.name} (${plan.feePercent}% per booking)` },
   });
   return price.id;
-}
-
-async function saveSubscription(admin: Admin, advisorId: string, sub: Stripe.Subscription) {
-  const planId = sub.metadata?.plan_id;
-  if (!planId || !PAID_PLAN_IDS.includes(planId)) return;
-  const periodEnd = sub.items?.data?.[0]?.current_period_end;
-  await admin.from("advisor_subscriptions").upsert({
-    advisor_id: advisorId,
-    plan_id: planId,
-    status: sub.status,
-    stripe_customer_id: typeof sub.customer === "string" ? sub.customer : sub.customer?.id,
-    stripe_subscription_id: sub.id,
-    current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
-    cancel_at_period_end: !!sub.cancel_at_period_end,
-    updated_at: new Date().toISOString(),
-  });
 }
 
 serve(async (req) => {
@@ -84,28 +67,61 @@ serve(async (req) => {
 
     const { data: row } = await admin
       .from("advisor_subscriptions")
-      .select("plan_id, status, stripe_customer_id, stripe_subscription_id, current_period_end, cancel_at_period_end")
+      .select("plan_id, status, stripe_customer_id, stripe_subscription_id, current_period_end, cancel_at_period_end, past_due_since")
       .eq("advisor_id", profile.id)
       .maybeSingle();
     const hasLivePlan = !!row?.stripe_subscription_id && LIVE_STATUSES.includes(String(row.status));
 
     if (action === "status") {
-      const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-      const { data: recent } = await admin
+      // Calendar months in UTC: this month, and the two full months before it.
+      const now = new Date();
+      const monthStart = (offset: number) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - offset, 1));
+      const since = monthStart(2).toISOString();
+      const { data: rows } = await admin
         .from("payments")
-        .select("amount, escrow_status")
+        .select("amount, platform_fee, escrow_status, created_at")
         .eq("advisor_id", profile.id)
         .eq("status", "completed")
         .gte("created_at", since);
-      const last30Revenue = (recent ?? [])
-        .filter((p: { escrow_status: string | null }) => p.escrow_status !== "refunded")
-        .reduce((sum: number, p: { amount: number }) => sum + Number(p.amount || 0), 0);
+      type Row = { amount: number; platform_fee: number | null; escrow_status: string | null; created_at: string };
+      const kept = ((rows ?? []) as Row[]).filter((p) => p.escrow_status !== "refunded");
+      const inMonth = (p: Row, offset: number) => {
+        const t = new Date(p.created_at).getTime();
+        return t >= monthStart(offset).getTime() && (offset === 0 || t < monthStart(offset - 1).getTime());
+      };
+      const sum = (list: Row[], f: (p: Row) => number) => Number(list.reduce((s, p) => s + f(p), 0).toFixed(2));
+      const thisMonth = kept.filter((p) => inMonth(p, 0));
+      const last30Cut = Date.now() - 30 * 24 * 60 * 60 * 1000;
+
+      // What the plan itself cost this month (paid invoices), straight from Stripe.
+      let planPaidThisMonth = 0;
+      if (row?.stripe_customer_id) {
+        try {
+          const invoices = await stripe.invoices.list({
+            customer: row.stripe_customer_id,
+            status: "paid",
+            created: { gte: Math.floor(monthStart(0).getTime() / 1000) },
+            limit: 20,
+          });
+          planPaidThisMonth = invoices.data.reduce((s, i) => s + (i.amount_paid ?? 0), 0) / 100;
+        } catch (e) {
+          console.error("invoice lookup failed", e instanceof Error ? e.message : e);
+        }
+      }
+
       return json({
         plan: hasLivePlan ? row!.plan_id : "payg",
+        planInForce: planIsInForce(row),
         status: row?.status ?? null,
         currentPeriodEnd: row?.current_period_end ?? null,
         cancelAtPeriodEnd: !!row?.cancel_at_period_end && hasLivePlan,
-        last30Revenue: Number(last30Revenue.toFixed(2)),
+        last30Revenue: sum(kept.filter((p) => new Date(p.created_at).getTime() >= last30Cut), (p) => Number(p.amount || 0)),
+        previousMonthsRevenue: [sum(kept.filter((p) => inMonth(p, 1)), (p) => Number(p.amount || 0)), sum(kept.filter((p) => inMonth(p, 2)), (p) => Number(p.amount || 0))],
+        thisMonth: {
+          bookings: sum(thisMonth, (p) => Number(p.amount || 0)),
+          fees: sum(thisMonth, (p) => Number(p.platform_fee || 0)),
+          plan: Number(planPaidThisMonth.toFixed(2)),
+        },
         plans: ADVISOR_PLANS,
       }, cors);
     }
@@ -123,7 +139,7 @@ serve(async (req) => {
           cancel_at_period_end: false,
           metadata: { ...sub.metadata, advisor_id: profile.id, plan_id: requestedPlan },
         });
-        await saveSubscription(admin, profile.id, updated);
+        await saveAdvisorSubscription(admin, profile.id, updated);
         return json({ switched: true, plan: requestedPlan }, cors);
       }
 
@@ -154,7 +170,7 @@ serve(async (req) => {
       const updated = await stripe.subscriptions.update(row!.stripe_subscription_id!, {
         cancel_at_period_end: action === "cancel",
       });
-      await saveSubscription(admin, profile.id, updated);
+      await saveAdvisorSubscription(admin, profile.id, updated);
       return json({ ok: true, cancelAtPeriodEnd: action === "cancel" }, cors);
     }
 

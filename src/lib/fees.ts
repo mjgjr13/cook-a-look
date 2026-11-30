@@ -9,7 +9,7 @@
  */
 export const MIN_HOURLY_RATE = 35;
 
-export type AdvisorPlanId = "payg" | "starter" | "growth" | "studio";
+export type AdvisorPlanId = "payg" | "growth" | "pro";
 
 export interface AdvisorPlan {
   id: AdvisorPlanId;
@@ -18,14 +18,30 @@ export interface AdvisorPlan {
   feePercent: number;
   /** Plain-language "who it's for", based on monthly booking revenue. */
   bestFor: string;
+  /** What the plan adds beyond its fee. Only list what Cook A Look actually delivers. */
+  perks: string[];
 }
 
 export const ADVISOR_PLANS: AdvisorPlan[] = [
-  { id: "payg", name: "Pay as you go", monthlyUsd: 0, feePercent: 15, bestFor: "Getting started, or under $600 a month in bookings" },
-  { id: "starter", name: "Starter", monthlyUsd: 29, feePercent: 10, bestFor: "About $600 to $2,500 a month in bookings" },
-  { id: "growth", name: "Growth", monthlyUsd: 79, feePercent: 8, bestFor: "About $2,500 to $12,000 a month in bookings" },
-  { id: "studio", name: "Studio", monthlyUsd: 199, feePercent: 7, bestFor: "Over $12,000 a month in bookings" },
+  {
+    id: "payg", name: "Pay as you go", monthlyUsd: 0, feePercent: 15,
+    bestFor: "Starting out, or under about $1,600 a month in bookings",
+    perks: ["Everything you need to take bookings and get paid"],
+  },
+  {
+    id: "growth", name: "Growth", monthlyUsd: 49, feePercent: 12,
+    bestFor: "About $1,600 to $3,300 a month in bookings",
+    perks: ["Priority email support, reply within 1 business day"],
+  },
+  {
+    id: "pro", name: "Pro", monthlyUsd: 149, feePercent: 9,
+    bestFor: "Over about $3,300 a month in bookings",
+    perks: ["Priority email support, reply within 1 business day", "Quarterly profile and pricing review with the founder"],
+  },
 ];
+
+/** A plan is only suggested when it would have saved at least this much in each of the last two months. */
+export const RECOMMEND_MIN_SAVING = 15;
 
 export const PAY_AS_YOU_GO = ADVISOR_PLANS[0];
 
@@ -47,6 +63,23 @@ export const monthlyCost = (plan: AdvisorPlan, monthlyRevenue: number) =>
 export const cheapestPlan = (monthlyRevenue: number): AdvisorPlan =>
   ADVISOR_PLANS.reduce((best, p) => (monthlyCost(p, monthlyRevenue) < monthlyCost(best, monthlyRevenue) ? p : best));
 
+/**
+ * The plan to suggest, or null. Only when it beats the current plan by at least
+ * RECOMMEND_MIN_SAVING in each of the given months (a sustained pattern, not a
+ * one-off busy month). Works for downgrades as well as upgrades.
+ */
+export const recommendedPlan = (currentId: AdvisorPlanId, monthlyRevenues: number[]): AdvisorPlan | null => {
+  if (monthlyRevenues.length === 0) return null;
+  const current = planById(currentId);
+  const picks = monthlyRevenues.map((r) => cheapestPlan(r));
+  const candidate = picks[0];
+  if (candidate.id === current.id || picks.some((p) => p.id !== candidate.id)) return null;
+  const saves = monthlyRevenues.every(
+    (r) => monthlyCost(current, r) - monthlyCost(candidate, r) >= RECOMMEND_MIN_SAVING,
+  );
+  return saves ? candidate : null;
+};
+
 export const PLATFORM_FEE_SUMMARY =
   `Start free: ${PAY_AS_YOU_GO.feePercent}% per booking and no monthly fee. ` +
-  `Busy advisors can switch to a monthly plan and pay as little as ${ADVISOR_PLANS[3].feePercent}% per booking.`;
+  `Busy advisors can switch to a monthly plan and pay as little as ${ADVISOR_PLANS[ADVISOR_PLANS.length - 1].feePercent}% per booking.`;

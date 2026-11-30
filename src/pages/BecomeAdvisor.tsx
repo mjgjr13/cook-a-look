@@ -823,7 +823,7 @@ const BecomeAdvisor = () => {
           </div>
           <PlanComparison initialRevenue={1000} />
           <p className="mt-4 text-sm text-center text-muted-foreground">
-            Example: on a $100 session you keep $85 on pay as you go, or $90 to $93 on a monthly plan. Full details in the{" "}
+            Example: on a $100 session you keep $85 on Pay as you go, $88 on Growth or $91 on Pro. Full details in the{" "}
             <Link to="/advisor-agreement" className="text-gold hover:underline">Advisor Agreement</Link>.
           </p>
         </div>

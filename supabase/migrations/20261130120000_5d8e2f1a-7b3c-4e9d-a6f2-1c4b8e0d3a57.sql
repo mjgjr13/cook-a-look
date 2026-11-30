@@ -1,4 +1,4 @@
--- Advisor monthly plans (Starter / Growth / Studio). Additive only.
+-- Advisor monthly plans (Growth / Pro). Additive only.
 -- One row per advisor who has ever subscribed. No row (or a cancelled /
 -- unpaid subscription) means "pay as you go" (15% per booking).
 -- Written only by edge functions (service role): advisor-plan and stripe-webhook.
@@ -7,12 +7,15 @@
 
 CREATE TABLE IF NOT EXISTS public.advisor_subscriptions (
   advisor_id uuid PRIMARY KEY REFERENCES public.profiles(id) ON DELETE CASCADE,
-  plan_id text NOT NULL CHECK (plan_id IN ('starter', 'growth', 'studio')),
+  plan_id text NOT NULL CHECK (plan_id IN ('growth', 'pro')),
   status text NOT NULL,
   stripe_customer_id text,
   stripe_subscription_id text UNIQUE,
   current_period_end timestamptz,
   cancel_at_period_end boolean NOT NULL DEFAULT false,
+  -- When a renewal first failed. The lower fee holds for 7 days after this
+  -- while Stripe retries (supabase/functions/_shared/fees.ts PAST_DUE_GRACE_DAYS).
+  past_due_since timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
