@@ -67,7 +67,6 @@ export default {
         silver: "hsl(var(--silver))",
         bronze: "hsl(var(--bronze))",
         cream: "hsl(var(--cream))",
-        beige: "hsl(var(--beige))",
         charcoal: "hsl(var(--charcoal))",
         "warm-white": "hsl(var(--warm-white))",
         sidebar: {
@@ -91,6 +90,15 @@ export default {
         "out-strong": "cubic-bezier(0.23, 1, 0.32, 1)",
       },
       keyframes: {
+        // Homepage campaign photos settle into place on load; headline lines rise after them
+        "hero-settle": {
+          from: { opacity: "0", transform: "scale(1.08)" },
+          to: { opacity: "1", transform: "scale(1)" },
+        },
+        "hero-rise": {
+          from: { opacity: "0", transform: "translateY(18px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
         rise: {
           from: { opacity: "0", transform: "translateY(8px)" },
           to: { opacity: "1", transform: "translateY(0)" },
@@ -106,6 +114,8 @@ export default {
       },
       animation: {
         rise: "rise 320ms cubic-bezier(0.23, 1, 0.32, 1) both",
+        "hero-settle": "hero-settle 1800ms cubic-bezier(0.23, 1, 0.32, 1) both",
+        "hero-rise": "hero-rise 900ms cubic-bezier(0.23, 1, 0.32, 1) both",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
       },
