@@ -9,7 +9,7 @@
     --background: 45 30% 98%;
     --foreground: 0 0% 8%;
 
-    --card: 45 25% 96%;
+    --card: 42 31% 94%;
     --card-foreground: 0 0% 8%;
 
     --popover: 45 30% 98%;
@@ -43,7 +43,6 @@
     --silver: 0 0% 65%;
     --bronze: 30 50% 45%;
     --cream: 45 30% 96%;
-    --beige: 42 31% 94%;
     --charcoal: 0 0% 15%;
     --warm-white: 45 40% 99%;
 
@@ -125,6 +124,11 @@
     font-weight: 400;
     letter-spacing: -0.015em;
     text-wrap: balance;
+  }
+
+  /* Page and section headings use Spectral Light, as on the homepage */
+  h1, h2 {
+    font-weight: 300;
   }
 
   p {

@@ -679,7 +679,7 @@ const BecomeAdvisor = () => {
               <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gold/20 mb-8">
                 <CheckCircle className="w-10 h-10 text-gold" />
               </div>
-              <h1 className="font-serif text-4xl md:text-5xl font-normal mb-6">
+              <h1 className="font-serif text-4xl md:text-5xl mb-6">
                 Application Submitted
               </h1>
               <p className="font-sans text-lg text-muted-foreground mb-4">
@@ -746,7 +746,7 @@ const BecomeAdvisor = () => {
             transition={{ duration: 0.6 }}
             className="text-center max-w-3xl mx-auto"
           >
-            <h1 className="font-serif text-4xl md:text-5xl font-normal mb-6">
+            <h1 className="font-serif text-4xl md:text-5xl mb-6">
               Become a Style Advisor
             </h1>
             <p className="font-sans text-primary-foreground/80 text-lg">
@@ -794,7 +794,7 @@ const BecomeAdvisor = () => {
             transition={{ duration: 0.6 }}
           >
             <div ref={formTopRef} className="text-center mb-12">
-              <h2 className="font-serif text-3xl font-normal mb-4">
+              <h2 className="font-serif text-3xl mb-4">
                 Apply to Join
               </h2>
               <p className="font-sans text-muted-foreground">

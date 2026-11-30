@@ -207,7 +207,7 @@ const Advisors = () => {
             transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
             className="mb-8 lg:mb-12"
           >
-            <h1 className="font-serif text-4xl md:text-5xl font-normal mb-3">
+            <h1 className="font-serif text-4xl md:text-5xl mb-3">
               Style Advisors
             </h1>
             <p className="font-sans text-muted-foreground max-w-xl">

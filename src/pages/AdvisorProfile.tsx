@@ -358,7 +358,7 @@ const AdvisorProfile = () => {
                 <p className="mb-2 text-sm font-sans uppercase tracking-wider text-gold">New advisor</p>
               )}
 
-              <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal leading-tight mb-2">
+              <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl leading-tight mb-2">
                 {displayName}
               </h1>
               <p className="font-sans text-base sm:text-lg text-gold mb-5 lg:mb-6">
@@ -531,7 +531,7 @@ const AdvisorProfile = () => {
           <div
             className="mb-8 lg:mb-12"
           >
-            <h2 className="font-serif text-3xl md:text-4xl font-normal mb-3 lg:mb-4">
+            <h2 className="font-serif text-3xl md:text-4xl mb-3 lg:mb-4">
               Style Inspiration
             </h2>
             <p className="font-sans text-muted-foreground max-w-2xl">
@@ -569,7 +569,7 @@ const AdvisorProfile = () => {
           <div
             className="mb-8 lg:mb-12"
           >
-            <h2 className="font-serif text-3xl md:text-4xl font-normal mb-3 lg:mb-4">
+            <h2 className="font-serif text-3xl md:text-4xl mb-3 lg:mb-4">
               Client Reviews
             </h2>
             <p className="font-sans text-muted-foreground max-w-2xl">

@@ -42,7 +42,7 @@ const Todo = ({ children }: { children: ReactNode }) => (
 
 const Section = ({ id, title, children }: { id?: string; title: string; children: ReactNode }) => (
   <section id={id} className="scroll-mt-24">
-    <h2 className="font-serif text-2xl font-normal mb-4">{title}</h2>
+    <h2 className="font-serif text-2xl mb-4">{title}</h2>
     <div className="space-y-4 text-muted-foreground leading-relaxed">{children}</div>
   </section>
 );
@@ -67,7 +67,7 @@ const PrivacyPolicy = () => {
             <p className="text-gold font-sans text-sm tracking-[0.18em] uppercase mb-4 text-center">
               Legal
             </p>
-            <h1 className="font-serif text-4xl md:text-5xl font-normal mb-8 text-center">
+            <h1 className="font-serif text-4xl md:text-5xl mb-8 text-center">
               Privacy Policy
             </h1>
             <p className="text-muted-foreground text-center mb-12">
@@ -76,7 +76,7 @@ const PrivacyPolicy = () => {
 
             <div className="max-w-none space-y-10">
               <section className="bg-secondary/50 border border-border p-6">
-                <h2 className="font-serif text-2xl font-normal mb-3">The short version</h2>
+                <h2 className="font-serif text-2xl mb-3">The short version</h2>
                 <ul className="list-disc pl-5 space-y-2 text-muted-foreground leading-relaxed">
                   <li>We collect what we need to run bookings, payments and video sessions.</li>
                   <li>We never see or store your card number. Stripe handles payments.</li>
@@ -221,7 +221,7 @@ const PrivacyPolicy = () => {
                 id="biometric-data"
                 className="bg-gold/10 border border-gold/30 p-6 scroll-mt-24"
               >
-                <h2 className="font-serif text-2xl font-normal mb-4">7. Advisor ID photos</h2>
+                <h2 className="font-serif text-2xl mb-4">7. Advisor ID photos</h2>
                 <div className="space-y-4 text-muted-foreground leading-relaxed">
                   <p>
                     This applies only to people applying to be advisors. Before you take the photos, we ask
