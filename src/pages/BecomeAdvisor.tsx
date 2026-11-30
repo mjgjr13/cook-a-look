@@ -27,10 +27,14 @@ import {
   EyeOff,
   AlertCircle,
   CheckCircle2,
-  Upload
+  Upload,
+  Video,
+  MessageSquare,
+  Search
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { PLATFORM_FEE_SUMMARY } from "@/lib/fees";
+import PlanComparison from "@/components/advisor/PlanComparison";
+import { MIN_HOURLY_RATE } from "@/lib/fees";
 import { getBrowserTimezone } from "@/hooks/useTimezone";
 import { useAuth } from "@/contexts/AuthContext";
 import { 
@@ -57,26 +61,48 @@ import { containsProfanity, PROFANITY_MESSAGE } from "@/lib/profanity";
 import LanguageSelect from "@/components/advisor/LanguageSelect";
 
 
+// Only list what the advisor dashboard actually does today (see
+// src/pages/AdvisorDashboard.tsx, AdvisorEarnings.tsx and the send-* functions).
 const benefits = [
   {
+    icon: LinkIcon,
+    title: "Your own booking link",
+    description: "Put it in your bio. Followers see your profile, pick a time and pay in a few taps.",
+  },
+  {
     icon: DollarSign,
-    title: "Set Your Own Rates",
-    description: "You control your pricing. Earn what you're worth.",
+    title: "Paid upfront, paid out automatically",
+    description: "Clients pay when they book, so there's no chasing invoices. Your share goes to your bank through Stripe after each session.",
+  },
+  {
+    icon: Video,
+    title: "Video and reminders built in",
+    description: "Each booking gets its own video room, and clients get confirmation and reminder emails 24 hours and 1 hour before.",
+  },
+  {
+    icon: Shield,
+    title: "Protection from no-shows",
+    description: "Late cancellations are charged a fee, payment is held until the session is done, and our team reviews disputes.",
+  },
+  {
+    icon: MessageSquare,
+    title: "Your client book",
+    description: "Private messaging for every booking, plus a client list with each person's session history, reviews and repeat bookings.",
+  },
+  {
+    icon: Search,
+    title: "Get discovered",
+    description: "You're listed in our advisor directory, and our AI style concierge suggests advisors who match what a visitor is looking for.",
   },
   {
     icon: Clock,
-    title: "Flexible Schedule",
-    description: "Work when you want, offer virtual or in-person sessions.",
+    title: "Your rates, your schedule",
+    description: "Set your own hourly rate and availability, by video or in person. Change either any time.",
   },
   {
     icon: Users,
-    title: "Build Your Clientele",
-    description: "Reach clients actively seeking style guidance.",
-  },
-  {
-    icon: Percent,
-    title: "One Simple Fee",
-    description: PLATFORM_FEE_SUMMARY,
+    title: "Start free",
+    description: "No monthly fee to start. Pay a fee only when you get booked, and switch to a monthly plan once you're busy.",
   },
 ];
 
@@ -228,8 +254,8 @@ const BecomeAdvisor = () => {
       if (corpError) setErrors((prev) => ({ ...prev, corporate: corpError }));
       toast({
         title: "Almost there",
-        description: !formData.price || isNaN(priceNum) || priceNum < 25
-          ? "Please set an hourly rate (minimum $25/hour)."
+        description: !formData.price || isNaN(priceNum) || priceNum < MIN_HOURLY_RATE
+          ? `Please set an hourly rate (minimum $${MIN_HOURLY_RATE}/hour).`
           : corpError
             ? corpError
             : "Please agree to the Advisor Terms to submit your application.",
@@ -593,8 +619,8 @@ const BecomeAdvisor = () => {
         stepErrors.profilePhotoFile = "Profile photo is required";
       }
       const priceNum = parseFloat(formData.price);
-      if (!formData.price || isNaN(priceNum) || priceNum < 25) {
-        stepErrors.price = "Please set an hourly rate (minimum $25/hour)";
+      if (!formData.price || isNaN(priceNum) || priceNum < MIN_HOURLY_RATE) {
+        stepErrors.price = `Please set an hourly rate (minimum $${MIN_HOURLY_RATE}/hour)`;
       }
     }
 
@@ -658,7 +684,7 @@ const BecomeAdvisor = () => {
         return getVerificationError() === null;
       case 4: {
         const priceNum = parseFloat(formData.price);
-        return formData.agreeTerms && formData.price && !isNaN(priceNum) && priceNum >= 25 && !corporateError(formData.corporate);
+        return formData.agreeTerms && formData.price && !isNaN(priceNum) && priceNum >= MIN_HOURLY_RATE && !corporateError(formData.corporate);
       }
       default:
         return false;
@@ -747,11 +773,11 @@ const BecomeAdvisor = () => {
             className="text-center max-w-3xl mx-auto"
           >
             <h1 className="font-serif text-4xl md:text-5xl mb-6">
-              Become a Style Advisor
+              Turn your audience into paid styling sessions
             </h1>
             <p className="font-sans text-primary-foreground/80 text-lg">
-              Share your passion for fashion and help clients discover their
-              personal style. Join our curated community of professional stylists.
+              We handle the booking, payments, reminders and video calls. You do the styling.
+              Built for style creators and stylists, by video or in person.
             </p>
           </motion.div>
         </div>
@@ -782,6 +808,24 @@ const BecomeAdvisor = () => {
               </motion.div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Pricing plans */}
+      <section className="section-y-sm bg-background" aria-labelledby="advisor-pricing-heading">
+        <div className="container mx-auto px-6 lg:px-8 max-w-6xl">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <h2 id="advisor-pricing-heading" className="font-serif text-3xl mb-4">Simple pricing. Start free.</h2>
+            <p className="font-sans text-muted-foreground">
+              Everyone starts on pay as you go. If you get busy, a monthly plan lowers your fee per booking.
+              Type in what you expect to earn and we'll show the cheapest option.
+            </p>
+          </div>
+          <PlanComparison initialRevenue={1000} />
+          <p className="mt-4 text-sm text-center text-muted-foreground">
+            Example: on a $100 session you keep $85 on pay as you go, or $90 to $93 on a monthly plan. Full details in the{" "}
+            <Link to="/advisor-agreement" className="text-gold hover:underline">Advisor Agreement</Link>.
+          </p>
         </div>
       </section>
 
@@ -1516,6 +1560,10 @@ const BecomeAdvisor = () => {
                           I agree to the{" "}
                           <Link to="/terms" target="_blank" className="text-gold hover:underline">
                             Terms of Service
+                          </Link>
+                          ,{" "}
+                          <Link to="/advisor-agreement" target="_blank" className="text-gold hover:underline">
+                            Advisor Agreement
                           </Link>{" "}
                           and{" "}
                           <Link to="/privacy" target="_blank" className="text-gold hover:underline">

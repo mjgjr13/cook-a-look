@@ -3,7 +3,7 @@ import Seo from "@/components/Seo";
 import { motion } from "framer-motion";
 
 const TermsOfUse = () => {
-  const lastUpdated = "October 17, 2026";
+  const lastUpdated = "November 30, 2026";
 
   return (
     <Layout>
@@ -117,9 +117,15 @@ const TermsOfUse = () => {
                     surcharges) and taxes where applicable.
                   </p>
                   <p>
-                    <strong>Platform Fees.</strong> Cook A Look charges Advisors a service fee of
-                    fifteen percent (15%) of the session price per completed booking. Fees may change with notice posted to the
-                    Platform; continued use after a change constitutes acceptance.
+                    <strong>Platform Fees.</strong> Cook A Look charges Advisors a service fee on each
+                    booking, as a percentage of the session price (excluding taxes and any client booking fee).
+                    On "Pay as you go" the fee is fifteen percent (15%) with no monthly charge. Advisors may
+                    instead choose a monthly plan (Starter, Growth or Studio), which carries a monthly
+                    subscription charge and a lower per-booking fee. Current plans, prices and the rules for
+                    switching and cancelling are set out in the{" "}
+                    <a href="/advisor-agreement" className="text-gold hover:underline">Advisor Agreement</a>.
+                    Card processing costs are included in these fees. Fees may change with at least thirty (30)
+                    days' notice to Advisors; continued use after a change takes effect constitutes acceptance.
                   </p>
                   <p>
                     <strong>Escrow.</strong> Client payments are held in escrow until the Client

@@ -41,6 +41,8 @@ import AdminMessagesInbox from "@/components/advisor/AdminMessagesInbox";
 import CancelBookingDialog from "@/components/booking/CancelBookingDialog";
 import { useProfile } from "@/hooks/useProfile";
 import { advisorShare } from "@/lib/fees";
+import BookingLinkCard from "@/components/advisor/BookingLinkCard";
+import AdvisorClientsList from "@/components/advisor/AdvisorClientsList";
 import { useAdvisorProfile } from "@/hooks/useAdvisorProfile";
 
 interface Booking {
@@ -556,6 +558,17 @@ const AdvisorDashboard = () => {
               </Card>
             </motion.div>
           </div>
+
+          {/* Booking link for bio / stories */}
+          {(isPending || isApproved) && profile && (
+            <BookingLinkCard
+              advisorId={profile.id}
+              live={isApproved && !!advisorProfile?.is_listed && payoutsReady}
+            />
+          )}
+
+          {/* Client book (simple CRM) */}
+          <AdvisorClientsList bookings={bookings} />
 
           {/* Admin Messages Inbox */}
           <div className="mb-8">

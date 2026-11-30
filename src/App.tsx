@@ -24,6 +24,7 @@ const AdvisorAvailability = lazy(() => import("./pages/AdvisorAvailability"));
 const AccountSettings = lazy(() => import("./pages/AccountSettings"));
 const AdvisorEarnings = lazy(() => import("./pages/AdvisorEarnings"));
 const TermsOfUse = lazy(() => import("./pages/TermsOfUse"));
+const AdvisorAgreement = lazy(() => import("./pages/AdvisorAgreement"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 import NotFound from "./pages/NotFound";
 const OgPreview = lazy(() => import("./pages/OgPreview"));
@@ -71,6 +72,7 @@ const App = () => (
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/terms" element={<TermsOfUse />} />
+            <Route path="/advisor-agreement" element={<AdvisorAgreement />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/brand" element={<Brand />} />
             <Route path="/og-preview" element={<OgPreview />} />

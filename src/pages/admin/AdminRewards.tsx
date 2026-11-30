@@ -466,7 +466,7 @@ const AdminRewards = () => {
                     <Settings className="w-5 h-5 text-muted-foreground" />
                     Advisor Fees
                   </CardTitle>
-                  <CardDescription>Advisor platform fee: a flat {PLATFORM_FEE_PERCENT}% per booking (set in code).</CardDescription>
+                  <CardDescription>Advisor platform fee: {PLATFORM_FEE_PERCENT}% per booking on pay as you go, lower on monthly plans (set in code: src/lib/fees.ts).</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {settingsGroups.advisor.map((setting) => (

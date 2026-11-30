@@ -35,6 +35,7 @@ import CategorySelect, { CLIENT_FOCUS_OPTIONS, USE_CASE_OPTIONS, STYLE_CATEGORY_
 import LanguageSelect from "@/components/advisor/LanguageSelect";
 import ConciergeMemoryCard from "@/components/profile/ConciergeMemoryCard";
 import { containsProfanity, PROFANITY_MESSAGE } from "@/lib/profanity";
+import { MIN_HOURLY_RATE } from "@/lib/fees";
 import CorporateServicesFields, { type CorporateServicesValue, corporateError, corporateFreeText, corporateFromProfile, corporateToProfile } from "@/components/advisor/CorporateServicesFields";
 import { scrollBehavior, whenElement } from "@/lib/scroll";
 
@@ -276,6 +277,10 @@ const AccountSettings = () => {
       toast({ title: "Corporate rates needed", description: corporateValidation, variant: "destructive" });
       return;
     }
+    if (profile.is_advisor && profile.price_per_session && profile.price_per_session < MIN_HOURLY_RATE) {
+      toast({ title: "Hourly rate too low", description: `The minimum hourly rate is $${MIN_HOURLY_RATE}.`, variant: "destructive" });
+      return;
+    }
     if (containsProfanity(profile.full_name, profile.bio, profile.personal_philosophy, profile.location, corporateValue ? corporateFreeText(corporateValue) : null)) {
       toast({ title: "Offensive language", description: PROFANITY_MESSAGE, variant: "destructive" });
       return;
@@ -495,12 +500,13 @@ const AccountSettings = () => {
                       <Input
                         id="price"
                         type="number"
+                        min={MIN_HOURLY_RATE}
                         value={profile?.price_per_session || ""}
                         onChange={(e) => updateProfile("price_per_session", parseInt(e.target.value))}
                       />
                       {profile?.price_per_session && profile.price_per_session > 0 && (
                         <p className="text-sm text-muted-foreground">
-                          Your payout: <span className="font-semibold text-green-600">${(profile.price_per_session * 0.85).toFixed(2)}</span> per hour (clients book 1–3 hours per session)
+                          Your payout: <span className="font-semibold text-green-600">${(profile.price_per_session * 0.85).toFixed(2)}</span> per hour on pay as you go (clients book 1–3 hours per session). Monthly plans lower the fee: see Earnings.
                         </p>
                       )}
                     </div>

@@ -86,7 +86,7 @@ const HeroSection = () => (
         Discover your personal style
       </h1>
       <p className={`mt-5 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg ${rise} [animation-delay:600ms]`}>
-        Book a one-on-one session with a style advisor, by video or in person.
+        Book one-on-one style advice with a creator or stylist whose style you love, by video or in person.
       </p>
       <div className={`mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row ${rise} [animation-delay:720ms]`}>
         <Link
@@ -102,6 +102,12 @@ const HeroSection = () => (
           Ask the AI Concierge
         </Link>
       </div>
+      <Link
+        to="/become-advisor"
+        className={`mt-6 text-sm text-white/85 underline-offset-4 can-hover:hover:underline ${rise} [animation-delay:840ms]`}
+      >
+        Style creator or stylist? Turn your audience into paid styling sessions. We handle the booking and payments.
+      </Link>
     </div>
   </section>
 );

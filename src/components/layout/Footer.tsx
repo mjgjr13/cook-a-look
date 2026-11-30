@@ -34,6 +34,7 @@ const Footer = () => {
             <ul className="space-y-0.5 text-sm">
               <li><Link to="/terms" className={linkClass}>Terms of Use</Link></li>
               <li><Link to="/privacy" className={linkClass}>Privacy Policy</Link></li>
+              <li><Link to="/advisor-agreement" className={linkClass}>Advisor Agreement</Link></li>
             </ul>
           </nav>
 

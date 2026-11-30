@@ -1,6 +1,6 @@
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
-import { PLATFORM_FEE_PERCENT } from "./fees.ts";
+import { getAdvisorFeePercent } from "./fees.ts";
 
 type SupabaseAdmin = ReturnType<typeof createClient>;
 
@@ -69,7 +69,9 @@ export async function confirmPaidCheckoutSession(
   // The platform fee and the advisor's share are both worked out on that price.
   const bookingFee = Math.max(0, Number(session.metadata?.booking_fee_cents ?? 0) || 0) / 100;
   const baseAmount = Number((totalAmount - taxAmount - bookingFee).toFixed(2));
-  const platformFee = Number((baseAmount * PLATFORM_FEE_PERCENT / 100).toFixed(2));
+  // The advisor's plan at the moment of payment sets the fee (pay as you go: 15%).
+  const feePercent = await getAdvisorFeePercent(supabaseAdmin, advisorId);
+  const platformFee = Number((baseAmount * feePercent / 100).toFixed(2));
   const advisorPayout = Number((baseAmount - platformFee).toFixed(2));
   const escrowReleaseAt = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
 
@@ -82,6 +84,7 @@ export async function confirmPaidCheckoutSession(
     booking_fee: bookingFee,
     total_amount: totalAmount,
     platform_fee: platformFee,
+    fee_percent: feePercent,
     advisor_payout: advisorPayout,
     stripe_checkout_session_id: sessionId,
     stripe_payment_intent_id: typeof session.payment_intent === "string"

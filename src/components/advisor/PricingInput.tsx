@@ -1,7 +1,7 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DollarSign, CheckCircle, Info } from "lucide-react";
-import { PLATFORM_FEE_PERCENT, PLATFORM_FEE_SUMMARY } from "@/lib/fees";
+import { MIN_HOURLY_RATE, PLATFORM_FEE_PERCENT, PLATFORM_FEE_SUMMARY } from "@/lib/fees";
 
 interface PricingInputProps {
   value: string;
@@ -19,14 +19,14 @@ const PricingInput = ({ value, onChange, error }: PricingInputProps) => {
       <div className="space-y-2">
         <Label htmlFor="price">Your Hourly Rate *</Label>
         <p className="text-sm text-muted-foreground">
-          Set the hourly rate clients will pay. Clients can book 1, 2, or 3 hours per session. You can adjust this anytime.
+          Set the hourly rate clients will pay. Clients can book 1, 2, or 3 hours per session. Minimum ${MIN_HOURLY_RATE}. You can adjust this anytime.
         </p>
         <div className="relative">
           <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             id="price"
             type="number"
-            min="25"
+            min={MIN_HOURLY_RATE}
             max="100000"
             step="5"
             value={value}
@@ -51,7 +51,7 @@ const PricingInput = ({ value, onChange, error }: PricingInputProps) => {
               <span className="font-medium">${numericValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Platform fee ({PLATFORM_FEE_PERCENT}%):</span>
+              <span className="text-muted-foreground">Platform fee ({PLATFORM_FEE_PERCENT}%, pay as you go):</span>
               <span className="text-muted-foreground">-${platformFee.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
             </div>
             <div className="border-t border-border pt-2 flex justify-between items-center">

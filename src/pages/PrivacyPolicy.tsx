@@ -48,7 +48,7 @@ const Section = ({ id, title, children }: { id?: string; title: string; children
 );
 
 const PrivacyPolicy = () => {
-  const lastUpdated = "October 23, 2026";
+  const lastUpdated = "November 30, 2026";
 
   return (
     <Layout>
@@ -121,7 +121,8 @@ const PrivacyPolicy = () => {
                 <p><strong className="text-foreground">Payments.</strong> Stripe collects your card details
                   on its own secure page. We only receive confirmation of the payment and the amount.
                   Advisors give their bank and identity details
-                  directly to Stripe to get paid.</p>
+                  directly to Stripe to get paid. Advisors on a monthly plan pay for it through Stripe too: we
+                  keep which plan they're on, its status and renewal date, never their card details.</p>
               </Section>
 
               <Section title="3. Why we use it">

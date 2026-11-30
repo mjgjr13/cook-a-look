@@ -25,6 +25,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import PayoutSetupCard, { type PayoutStatus } from "@/components/advisor/PayoutSetupCard";
+import AdvisorPlanCard from "@/components/advisor/AdvisorPlanCard";
 
 interface Payment {
   id: string;
@@ -235,6 +236,8 @@ const AdvisorEarnings = () => {
 
           <PayoutSetupCard onStatus={(s: PayoutStatus) => setPayoutsActive(!!s.transfers_active && !!s.payouts_enabled)} />
 
+          <AdvisorPlanCard />
+
           {/* Summary Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             {cards.map(({ title, value, note, Icon, tone }, i) => (
@@ -354,7 +357,7 @@ const AdvisorEarnings = () => {
               <ul className="text-sm text-muted-foreground space-y-2">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
-                  You keep 85% of each session price, rising to 90% after 9 completed bookings in a calendar month.
+                  You keep 85% of each session price on pay as you go, or 90% to 93% on a monthly plan (see Your plan above). Card processing is included.
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />

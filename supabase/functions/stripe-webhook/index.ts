@@ -56,6 +56,8 @@ serve(async (req) => {
     switch (event.type) {
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
+        // Advisor plan sign-ups are handled by the customer.subscription.* events below.
+        if (session.mode === "subscription") return ok({ skipped: "advisor plan checkout" });
         const result = await confirmPaidCheckoutSession(supabaseAdmin, session);
         console.log("Webhook confirmed session:", session.id, result);
         return ok();
@@ -112,6 +114,41 @@ serve(async (req) => {
       case "payout.failed": {
         const payout = event.data.object as Stripe.Payout;
         console.log(`Advisor payout ${event.type}`, event.account, payout.id, payout.amount, payout.currency, payout.failure_code ?? "");
+        return ok();
+      }
+
+      // Advisor monthly plans (advisor-plan function). Started, switched,
+      // renewed, failed or cancelled: keep advisor_subscriptions in step, so the
+      // per-booking fee is right. A cancelled or unpaid plan falls back to 15%.
+      case "customer.subscription.created":
+      case "customer.subscription.updated":
+      case "customer.subscription.deleted": {
+        const sub = event.data.object as Stripe.Subscription;
+        const advisorId = sub.metadata?.advisor_id;
+        const planId = sub.metadata?.plan_id;
+        if (!advisorId || !planId) return ok({ skipped: "not an advisor plan" });
+        if (event.type === "customer.subscription.deleted") {
+          // Only end the plan if this is still the advisor's current subscription
+          // (a late event for an older one must not cancel a newer plan).
+          const { error } = await supabaseAdmin.from("advisor_subscriptions")
+            .update({ status: "canceled", cancel_at_period_end: false, updated_at: new Date().toISOString() })
+            .eq("advisor_id", advisorId)
+            .eq("stripe_subscription_id", sub.id);
+          if (error) throw error;
+          return ok();
+        }
+        const periodEnd = sub.items?.data?.[0]?.current_period_end;
+        const { error } = await supabaseAdmin.from("advisor_subscriptions").upsert({
+          advisor_id: advisorId,
+          plan_id: planId,
+          status: sub.status,
+          stripe_customer_id: typeof sub.customer === "string" ? sub.customer : sub.customer?.id,
+          stripe_subscription_id: sub.id,
+          current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
+          cancel_at_period_end: !!sub.cancel_at_period_end,
+          updated_at: new Date().toISOString(),
+        });
+        if (error) throw error;
         return ok();
       }
 

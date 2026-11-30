@@ -27,6 +27,7 @@ const staticEntries: Entry[] = [
   { path: "/signup", changefreq: "yearly", priority: "0.3" },
   { path: "/support", changefreq: "monthly", priority: "0.5" },
   { path: "/terms", changefreq: "yearly", priority: "0.3" },
+  { path: "/advisor-agreement", changefreq: "yearly", priority: "0.3" },
   { path: "/privacy", changefreq: "yearly", priority: "0.3" },
 ];
 
