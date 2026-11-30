@@ -82,7 +82,7 @@ const PendingBookingRequests = ({ advisorProfileId, onChanged }: Props) => {
     <div className="border border-primary/40 bg-primary/5 rounded-md p-4 space-y-3 mb-8">
       <div className="flex items-center gap-2">
         <Calendar className="w-4 h-4 text-primary" />
-        <h3 className="font-medium">Booking requests waiting on you ({pending.length})</h3>
+        <h3 className="font-sans font-medium">Booking requests waiting on you ({pending.length})</h3>
       </div>
       {pending.map((b) => (
         <div key={b.id} className="bg-background border border-border rounded p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">

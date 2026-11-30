@@ -350,7 +350,7 @@ const AdvisorEarnings = () => {
           {/* Info Box */}
           <Card className="mt-8 bg-muted/50">
             <CardContent className="pt-6">
-              <h3 className="font-medium mb-2">How Payouts Work</h3>
+              <h3 className="font-sans font-medium mb-2">How Payouts Work</h3>
               <ul className="text-sm text-muted-foreground space-y-2">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />

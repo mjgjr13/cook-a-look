@@ -493,7 +493,7 @@ const AdvisorAvailability = () => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-muted-foreground" />
-                  <h3 className="font-medium">What clients will see (next 14 days)</h3>
+                  <h3 className="font-sans font-medium">What clients will see (next 14 days)</h3>
                 </div>
                 <Button
                   variant="ghost"
@@ -581,7 +581,7 @@ const AdvisorAvailability = () => {
                   <div className="grid lg:grid-cols-[1fr_320px] gap-6">
                     <div>
                       <div className="flex items-center justify-between mb-3">
-                        <h3 className="font-medium text-sm">Next 4 weeks</h3>
+                        <h3 className="font-sans font-medium text-sm">Next 4 weeks</h3>
                         <div className="flex gap-1">
                           <Button
                             size="sm"

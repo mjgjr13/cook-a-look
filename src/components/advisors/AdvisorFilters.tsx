@@ -85,7 +85,7 @@ const AdvisorFilters = ({ filters, onFiltersChange, resultCount }: AdvisorFilter
   const panel = (
     <div className="space-y-6">
       <section>
-        <h3 className="mb-2 text-sm font-semibold">Who is it for?</h3>
+        <h3 className="font-sans mb-2 text-sm font-semibold">Who is it for?</h3>
         <div className="flex flex-wrap gap-2">
           {CLIENT_FOCUS_OPTIONS.map((f) => (
             <Chip key={f} active={filters.clientFocus.includes(f)} onClick={() => toggle("clientFocus", f)}>
@@ -96,7 +96,7 @@ const AdvisorFilters = ({ filters, onFiltersChange, resultCount }: AdvisorFilter
       </section>
 
       <section>
-        <h3 className="mb-2 text-sm font-semibold">What's the occasion?</h3>
+        <h3 className="font-sans mb-2 text-sm font-semibold">What's the occasion?</h3>
         <div className="flex flex-wrap gap-2">
           {STYLE_CATEGORY_OPTIONS.map((s) => (
             <Chip key={s} active={filters.styles.includes(s)} onClick={() => toggle("styles", s)}>
@@ -107,7 +107,7 @@ const AdvisorFilters = ({ filters, onFiltersChange, resultCount }: AdvisorFilter
       </section>
 
       <section>
-        <h3 className="mb-2 text-sm font-semibold">How do you want to meet?</h3>
+        <h3 className="font-sans mb-2 text-sm font-semibold">How do you want to meet?</h3>
         <div className="flex flex-wrap gap-2">
           <Chip active={filters.sessionTypes.includes("virtual")} onClick={() => toggle("sessionTypes", "virtual")}>
             <span className="inline-flex items-center gap-1.5"><Video className="h-4 w-4" aria-hidden="true" /> Video call</span>
@@ -119,7 +119,7 @@ const AdvisorFilters = ({ filters, onFiltersChange, resultCount }: AdvisorFilter
       </section>
 
       <section>
-        <h3 className="mb-2 text-sm font-semibold">For companies</h3>
+        <h3 className="font-sans mb-2 text-sm font-semibold">For companies</h3>
         <div className="flex flex-wrap gap-2">
           <Chip active={filters.corporateOnly} onClick={() => update("corporateOnly", !filters.corporateOnly)}>
             <span className="inline-flex items-center gap-1.5"><Briefcase className="h-4 w-4" aria-hidden="true" /> Corporate / B2B</span>
@@ -128,7 +128,7 @@ const AdvisorFilters = ({ filters, onFiltersChange, resultCount }: AdvisorFilter
       </section>
 
       <section>
-        <h3 className="mb-2 text-sm font-semibold">Budget per hour</h3>
+        <h3 className="font-sans mb-2 text-sm font-semibold">Budget per hour</h3>
         <div className="flex items-center gap-2">
           {(["minPrice", "maxPrice"] as const).map((key, idx) => (
             <div key={key} className="contents">

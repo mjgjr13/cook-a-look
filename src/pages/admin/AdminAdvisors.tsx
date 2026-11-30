@@ -630,7 +630,7 @@ const AdminAdvisors = () => {
           </Avatar>
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <h3 className="font-medium">{advisor.full_name || "Unnamed"}</h3>
+              <h3 className="font-sans font-medium">{advisor.full_name || "Unnamed"}</h3>
               {advisor.is_demo && <Badge variant="outline">Demo</Badge>}
               {statusBadge}
             </div>
@@ -768,7 +768,7 @@ const AdminAdvisors = () => {
                           </Avatar>
                           <div>
                             <div className="flex items-center gap-3 mb-2">
-                              <h3 className="font-medium">
+                              <h3 className="font-sans font-medium">
                                 {app.first_name} {app.last_name}
                               </h3>
                               <Badge
@@ -828,7 +828,7 @@ const AdminAdvisors = () => {
             <TabsContent value="active">
               {/* Active (Visible) Advisors */}
               <div className="mb-8">
-                <h3 className="font-medium text-lg mb-4 flex items-center gap-2">
+                <h3 className="font-sans font-medium text-lg mb-4 flex items-center gap-2">
                   <Eye className="w-5 h-5 text-primary" />
                   Active & Visible ({visibleAdvisors.length})
                 </h3>
@@ -852,7 +852,7 @@ const AdminAdvisors = () => {
 
               {/* Inactive (Hidden/Suspended) Advisors */}
               <div className="mb-8">
-                <h3 className="font-medium text-lg mb-4 flex items-center gap-2">
+                <h3 className="font-sans font-medium text-lg mb-4 flex items-center gap-2">
                   <UserX className="w-5 h-5 text-muted-foreground" />
                   Approved but Hidden / Suspended ({hiddenAdvisors.length})
                 </h3>
@@ -879,7 +879,7 @@ const AdminAdvisors = () => {
               {/* Pending / Not Yet Approved */}
               {pendingAdvisors.length > 0 && (
                 <div className="mb-8">
-                  <h3 className="font-medium text-lg mb-4 flex items-center gap-2">
+                  <h3 className="font-sans font-medium text-lg mb-4 flex items-center gap-2">
                     <Clock className="w-5 h-5 text-yellow-500" />
                     Pending Approval ({pendingAdvisors.length})
                   </h3>
@@ -899,7 +899,7 @@ const AdminAdvisors = () => {
               {demoAdvisors.length > 0 && (
                 <div>
                   <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <h3 className="font-medium text-lg flex items-center gap-2">
+                    <h3 className="font-sans font-medium text-lg flex items-center gap-2">
                       <User className="w-5 h-5 text-blue-500" />
                       Sample Advisors ({demoAdvisors.length})
                     </h3>

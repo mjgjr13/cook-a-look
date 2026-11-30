@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import manAvif800 from "@/assets/home-hero-man-800.avif";
@@ -5,16 +6,26 @@ import manAvif1600 from "@/assets/home-hero-man-1600.avif";
 import manAvif2400 from "@/assets/home-hero-man-2400.avif";
 import manWebp800 from "@/assets/home-hero-man-800.webp";
 import manWebp1600 from "@/assets/home-hero-man-1600.webp";
+import manPhoneAvif600 from "@/assets/home-hero-man-phone-600.avif";
+import manPhoneAvif900 from "@/assets/home-hero-man-phone-900.avif";
+import manPhoneWebp900 from "@/assets/home-hero-man-phone-900.webp";
 import womanAvif800 from "@/assets/home-hero-woman-800.avif";
 import womanAvif1600 from "@/assets/home-hero-woman-1600.avif";
 import womanAvif2400 from "@/assets/home-hero-woman-2400.avif";
 import womanWebp800 from "@/assets/home-hero-woman-800.webp";
 import womanWebp1600 from "@/assets/home-hero-woman-1600.webp";
+import womanPhoneAvif600 from "@/assets/home-hero-woman-phone-600.avif";
+import womanPhoneAvif900 from "@/assets/home-hero-woman-phone-900.avif";
+import womanPhoneWebp900 from "@/assets/home-hero-woman-phone-900.webp";
 
 // Stock photos (Pexels, free licence) until the owner's own campaign photos are ready.
-// Crops are close to the desktop panel shape; position x frames the face in the narrow phone panels.
+// Phones get their own tall, narrow crop centred on the person: the panel is filled by height,
+// so a crop the panel's shape stays sharp instead of stretching a wide image.
+// Wider screens get crops close to the desktop panel shape, framed by `position`.
 const panels = [
   {
+    phoneAvif: `${manPhoneAvif600} 600w, ${manPhoneAvif900} 900w`,
+    phoneWebp: `${manPhoneWebp900} 900w`,
     avif: `${manAvif800} 800w, ${manAvif1600} 1600w, ${manAvif2400} 2400w`,
     webp: `${manWebp800} 800w, ${manWebp1600} 1600w`,
     src: manWebp1600,
@@ -22,6 +33,8 @@ const panels = [
     position: "60% 0%",
   },
   {
+    phoneAvif: `${womanPhoneAvif600} 600w, ${womanPhoneAvif900} 900w`,
+    phoneWebp: `${womanPhoneWebp900} 900w`,
     avif: `${womanAvif800} 800w, ${womanAvif1600} 1600w, ${womanAvif2400} 2400w`,
     webp: `${womanWebp800} 800w, ${womanWebp1600} 1600w`,
     src: womanWebp1600,
@@ -29,6 +42,10 @@ const panels = [
     position: "60% 0%",
   },
 ];
+
+const phone = "(max-width: 639px)";
+// On portrait screens the panel is filled by height, so the image renders wider than half the viewport
+const wideSizes = "(max-aspect-ratio: 1/1) 90vh, 50vw";
 
 const rise = "motion-safe:animate-hero-rise";
 
@@ -39,16 +56,18 @@ const HeroSection = () => (
       {panels.map((p, i) => (
         <div key={p.alt} className="overflow-hidden">
           <picture className="block h-full w-full">
-            <source type="image/avif" srcSet={p.avif} sizes="50vw" />
+            <source media={phone} type="image/avif" srcSet={p.phoneAvif} sizes="75vw" />
+            <source media={phone} type="image/webp" srcSet={p.phoneWebp} sizes="75vw" />
+            <source type="image/avif" srcSet={p.avif} sizes={wideSizes} />
             <img
               src={p.src}
               srcSet={p.webp}
-              sizes="50vw"
+              sizes={wideSizes}
               width={1600}
               height={1800}
               alt={p.alt}
-              className="h-full w-full object-cover motion-safe:animate-hero-settle"
-              style={{ objectPosition: p.position, animationDelay: `${i * 140}ms` }}
+              className="h-full w-full object-cover [object-position:50%_0%] motion-safe:animate-hero-settle sm:[object-position:var(--pos)]"
+              style={{ "--pos": p.position, animationDelay: `${i * 140}ms` } as CSSProperties}
               decoding="async"
               {...{ fetchpriority: "high" }}
             />

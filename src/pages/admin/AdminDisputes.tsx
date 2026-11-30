@@ -151,7 +151,7 @@ const AdminDisputes = () => {
 
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-sm font-semibold flex items-center gap-2">
+                      <h4 className="font-sans text-sm font-semibold flex items-center gap-2">
                         <Video className="h-4 w-4" /> Session Recordings
                       </h4>
                       <Button

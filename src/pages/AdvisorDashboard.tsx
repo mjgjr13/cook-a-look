@@ -313,7 +313,7 @@ const AdvisorDashboard = () => {
               <div className="flex items-start gap-3">
                 <Clock className="w-5 h-5 text-gold mt-0.5" />
                 <div>
-                  <h3 className="font-medium text-foreground mb-1">
+                  <h3 className="font-sans font-medium text-foreground mb-1">
                     Application Under Review
                   </h3>
                   <p className="text-sm text-muted-foreground">
@@ -335,7 +335,7 @@ const AdvisorDashboard = () => {
               <div className="flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-gold mt-0.5 shrink-0" />
                 <div>
-                  <h3 className="font-medium text-foreground mb-1">
+                  <h3 className="font-sans font-medium text-foreground mb-1">
                     Finish setting up your profile ({completionStatus.completedSteps}/{completionStatus.totalSteps} complete)
                   </h3>
                   <p className="text-sm text-muted-foreground">

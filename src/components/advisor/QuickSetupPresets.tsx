@@ -70,7 +70,7 @@ const QuickSetupPresets = ({ onSelectPreset, onCustom }: QuickSetupPresetsProps)
                   {preset.icon}
                 </div>
                 <div className="flex-1">
-                  <h4 className="font-medium">{preset.label}</h4>
+                  <h4 className="font-sans font-medium">{preset.label}</h4>
                   <p className="text-sm text-muted-foreground">{preset.description}</p>
                 </div>
               </div>
@@ -88,7 +88,7 @@ const QuickSetupPresets = ({ onSelectPreset, onCustom }: QuickSetupPresetsProps)
                 <Sparkles className="w-5 h-5" />
               </div>
               <div className="flex-1">
-                <h4 className="font-medium">Custom Schedule</h4>
+                <h4 className="font-sans font-medium">Custom Schedule</h4>
                 <p className="text-sm text-muted-foreground">Set your own hours for each day</p>
               </div>
             </div>

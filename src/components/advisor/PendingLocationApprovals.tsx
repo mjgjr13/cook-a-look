@@ -92,7 +92,7 @@ const PendingLocationApprovals = ({ advisorProfileId }: Props) => {
     <div className="border border-gold/50 bg-gold/5 rounded-md p-4 space-y-3">
       <div className="flex items-center gap-2">
         <MapPin className="w-4 h-4 text-gold" />
-        <h3 className="font-medium">Pending location approvals ({pending.length})</h3>
+        <h3 className="font-sans font-medium">Pending location approvals ({pending.length})</h3>
       </div>
       {pending.map((b) => (
         <div key={b.id} className="bg-background border border-border rounded p-3 space-y-2">

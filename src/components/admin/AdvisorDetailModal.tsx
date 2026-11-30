@@ -218,7 +218,7 @@ export const AdvisorDetailModal = ({
                 </Avatar>
                 <div className="flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-xl font-semibold">{advisor.full_name || "Unnamed"}</h2>
+                    <h2 className="font-sans text-xl font-semibold">{advisor.full_name || "Unnamed"}</h2>
                     {advisor.is_listed ? (
                       <Badge variant="default" className="gap-1">
                         <Eye className="w-3 h-3" />
@@ -304,13 +304,13 @@ export const AdvisorDetailModal = ({
 
                 <TabsContent value="profile" className="space-y-4 mt-4">
                   <div>
-                    <h3 className="text-sm font-medium text-muted-foreground mb-2">Bio</h3>
+                    <h3 className="font-sans text-sm font-medium text-muted-foreground mb-2">Bio</h3>
                     <p className="text-sm">{advisor.bio || "No bio provided"}</p>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <h3 className="text-sm font-medium text-muted-foreground mb-1">
+                      <h3 className="font-sans text-sm font-medium text-muted-foreground mb-1">
                         Hourly Rate
                       </h3>
                       <p className="font-semibold">
@@ -318,7 +318,7 @@ export const AdvisorDetailModal = ({
                       </p>
                     </div>
                     <div>
-                      <h3 className="text-sm font-medium text-muted-foreground mb-1">
+                      <h3 className="font-sans text-sm font-medium text-muted-foreground mb-1">
                         Experience
                       </h3>
                       <p className="font-semibold">
@@ -328,13 +328,13 @@ export const AdvisorDetailModal = ({
                       </p>
                     </div>
                     <div>
-                      <h3 className="text-sm font-medium text-muted-foreground mb-1">
+                      <h3 className="font-sans text-sm font-medium text-muted-foreground mb-1">
                         Virtual Sessions
                       </h3>
                       <p>{advisor.virtual_available ? "✓ Available" : "Not available"}</p>
                     </div>
                     <div>
-                      <h3 className="text-sm font-medium text-muted-foreground mb-1">
+                      <h3 className="font-sans text-sm font-medium text-muted-foreground mb-1">
                         In-Person Sessions
                       </h3>
                       <p>{advisor.in_person_available ? "✓ Available" : "Not available"}</p>
