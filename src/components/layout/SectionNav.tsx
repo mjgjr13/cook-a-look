@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
@@ -39,12 +40,27 @@ const sectionsFor = (path: string): { title: string; sections: Section[] } | nul
 const SectionNav = () => {
   const { pathname } = useLocation();
   const config = sectionsFor(pathname);
+  const listRef = useRef<HTMLUListElement>(null);
+
+  // On phones the row scrolls sideways; keep the current section in view
+  useEffect(() => {
+    const list = listRef.current;
+    const active = list?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!list || !active) return;
+    const left = active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2;
+    list.scrollLeft = Math.max(0, left);
+  }, [pathname]);
+
   if (!config) return null;
 
   return (
     <nav aria-label={`${config.title} sections`} className="border-b border-border bg-background">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <ul className="-mb-px flex gap-6 overflow-x-auto whitespace-nowrap text-sm [scrollbar-width:none]">
+        {/* The fade on the right hints that more sections are a swipe away */}
+        <ul
+          ref={listRef}
+          className="-mb-px flex gap-6 overflow-x-auto whitespace-nowrap pr-8 text-sm [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] md:pr-0 md:[mask-image:none] [&::-webkit-scrollbar]:hidden"
+        >
           {config.sections.map((s) => (
             <li key={s.to}>
               <NavLink

@@ -617,29 +617,29 @@ const AdminAdvisors = () => {
       animate={{ opacity: 1, y: 0 }}
       className="bg-card border border-border p-4 rounded-lg hover:border-primary/30 transition-colors"
     >
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div 
-          className="flex items-center gap-3 flex-1 cursor-pointer"
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-3"
           onClick={() => setSelectedAdvisorDetail(advisor)}
         >
-          <Avatar className="w-10 h-10">
+          <Avatar className="w-10 h-10 shrink-0">
             <AvatarImage src={advisor.avatar_url || undefined} />
             <AvatarFallback>
               {(advisor.full_name || "A").charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>
-          <div>
-            <div className="flex items-center gap-2 mb-1">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
               <h3 className="font-sans font-medium">{advisor.full_name || "Unnamed"}</h3>
               {advisor.is_demo && <Badge variant="outline">Demo</Badge>}
               {statusBadge}
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
               {advisor.email} • {advisor.specialty || "No specialty"}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-end gap-1 border-t border-border pt-2 sm:shrink-0 sm:gap-2 sm:border-0 sm:pt-0 [&>button]:h-10 [&>button]:min-w-10 sm:[&>button]:h-9 sm:[&>button]:min-w-0">
           <Button
             variant="ghost"
             size="sm"
@@ -688,7 +688,7 @@ const AdminAdvisors = () => {
       <section className="py-16 bg-background">
         <div className="container mx-auto px-6 lg:px-8">
           {/* Header */}
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
               <div>
                 <h1 className="font-serif text-3xl md:text-4xl">Advisor Management</h1>
@@ -697,16 +697,16 @@ const AdminAdvisors = () => {
                 </p>
               </div>
             </div>
-            <Button onClick={loadData} variant="outline" size="sm" className="gap-2">
+            <Button onClick={loadData} variant="outline" size="sm" className="gap-2 self-start sm:self-auto">
               <RefreshCw className="w-4 h-4" />
               Refresh
             </Button>
           </div>
 
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="mb-6">
-              <TabsTrigger value="applications" className="gap-2">
-                <Clock className="w-4 h-4" />
+            <TabsList className="mb-6 grid h-11 w-full grid-cols-3 sm:inline-flex sm:h-10 sm:w-auto">
+              <TabsTrigger value="applications" className="h-full gap-2 px-2 sm:px-3">
+                <Clock className="hidden w-4 h-4 sm:block" />
                 Pending
                 {applications.filter((a) => a.status === "pending").length > 0 && (
                   <Badge variant="destructive" className="ml-1">
@@ -714,13 +714,13 @@ const AdminAdvisors = () => {
                   </Badge>
                 )}
               </TabsTrigger>
-              <TabsTrigger value="denied" className="gap-2">
-                <XCircle className="w-4 h-4" />
+              <TabsTrigger value="denied" className="h-full gap-2 px-2 sm:px-3">
+                <XCircle className="hidden w-4 h-4 sm:block" />
                 Denied
               </TabsTrigger>
-              <TabsTrigger value="active" className="gap-2">
-                <UserCheck className="w-4 h-4" />
-                All Advisors
+              <TabsTrigger value="active" className="h-full gap-2 px-2 sm:px-3">
+                <UserCheck className="hidden w-4 h-4 sm:block" />
+                All<span className="sr-only sm:not-sr-only"> Advisors</span>
                 <Badge variant="secondary" className="ml-1">
                   {activeAdvisors.length}
                 </Badge>
@@ -729,7 +729,7 @@ const AdminAdvisors = () => {
 
             {/* Search and filters */}
             <div className="flex gap-4 mb-6">
-              <div className="relative flex-1 max-w-sm">
+              <div className="relative flex-1 sm:max-w-sm">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   placeholder="Search by name or email..."
@@ -758,16 +758,16 @@ const AdminAdvisors = () => {
                       transition={{ delay: index * 0.05 }}
                       className="bg-card border border-border p-4 hover:border-primary/30 transition-colors"
                     >
-                      <div className="flex items-start justify-between">
-                        <div className="flex items-start gap-3 flex-1">
-                          <Avatar className="w-12 h-12">
+                      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="flex min-w-0 flex-1 items-start gap-3">
+                          <Avatar className="w-12 h-12 shrink-0">
                             <AvatarImage src={app.profile_avatar_url || undefined} />
                             <AvatarFallback>
                               {app.first_name.charAt(0).toUpperCase()}
                             </AvatarFallback>
                           </Avatar>
-                          <div>
-                            <div className="flex items-center gap-3 mb-2">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-2">
                               <h3 className="font-sans font-medium">
                                 {app.first_name} {app.last_name}
                               </h3>
@@ -789,7 +789,7 @@ const AdminAdvisors = () => {
                                 </Badge>
                               )}
                             </div>
-                            <p className="text-sm text-muted-foreground mb-1">
+                            <p className="text-sm text-muted-foreground mb-1 [overflow-wrap:anywhere]">
                               {app.email} • {app.specialty}
                             </p>
                             <p className="text-xs text-muted-foreground">
@@ -797,13 +797,14 @@ const AdminAdvisors = () => {
                             </p>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 sm:shrink-0">
                           {app.instagram && (
                             <a
                               href={`https://instagram.com/${app.instagram.replace("@", "")}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="p-2 hover:bg-secondary rounded"
+                              aria-label={`${app.first_name} on Instagram`}
+                              className="grid h-11 w-11 place-items-center border border-border hover:bg-secondary sm:h-9 sm:w-9 sm:border-0"
                             >
                               <Instagram className="w-4 h-4" />
                             </a>
@@ -812,7 +813,7 @@ const AdminAdvisors = () => {
                             variant="outline"
                             size="sm"
                             onClick={() => handleReviewApplication(app)}
-                            className="gap-2"
+                            className="h-11 flex-1 gap-2 sm:h-9 sm:flex-none"
                           >
                             <Eye className="w-4 h-4" />
                             Review
@@ -919,7 +920,7 @@ const AdminAdvisors = () => {
                   </p>
                   <div className="space-y-3">
                     {demoAdvisors.map((advisor) => (
-                      <div key={advisor.id} className="flex items-center gap-2">
+                      <div key={advisor.id} className="flex flex-col gap-2 sm:flex-row sm:items-center">
                         <div className="flex-1 min-w-0">
                           {renderAdvisorRow(advisor, <Badge variant="outline">Sample</Badge>)}
                         </div>
@@ -928,6 +929,7 @@ const AdminAdvisors = () => {
                           size="sm"
                           onClick={() => setSamplesToRemove([advisor])}
                           title="Remove this sample advisor from the site"
+                          className="h-10 self-end sm:h-9 sm:self-auto"
                         >
                           Remove
                         </Button>
@@ -951,7 +953,7 @@ const AdminAdvisors = () => {
 
       {/* Review Application Dialog */}
       <Dialog open={isReviewDialogOpen} onOpenChange={setIsReviewDialogOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90svh] overflow-y-auto p-5 sm:p-6">
           <DialogHeader>
             <DialogTitle>Review Application</DialogTitle>
             <DialogDescription>
@@ -962,7 +964,7 @@ const AdminAdvisors = () => {
           {selectedApplication && (
             <div className="space-y-6">
               {/* Profile Photo */}
-              <div className="flex items-start gap-4">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                 <div className="flex-shrink-0">
                   <Label className="text-muted-foreground text-xs mb-2 block">Profile Photo</Label>
                   {selectedApplication.profile_avatar_url ? (
@@ -978,16 +980,16 @@ const AdminAdvisors = () => {
                     </div>
                   )}
                 </div>
-                <div className="flex-1">
+                <div className="min-w-0 flex-1">
                   {/* Basic Info */}
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+                    <div className="col-span-2 sm:col-span-1">
                       <Label className="text-muted-foreground text-xs">Name</Label>
                       <p className="font-medium">
                         {selectedApplication.first_name} {selectedApplication.last_name}
                       </p>
                     </div>
-                    <div>
+                    <div className="col-span-2 sm:col-span-1">
                       <Label className="text-muted-foreground text-xs">Email</Label>
                       <p>{selectedApplication.email}</p>
                     </div>
@@ -1005,7 +1007,7 @@ const AdminAdvisors = () => {
                           : "Not provided"}
                       </p>
                     </div>
-                    <div>
+                    <div className="col-span-2 sm:col-span-1">
                       <Label className="text-muted-foreground text-xs">Specialty</Label>
                       <p>{selectedApplication.specialty}</p>
                     </div>
@@ -1027,7 +1029,7 @@ const AdminAdvisors = () => {
               />
 
               {/* Social Links */}
-              <div className="flex gap-4">
+              <div className="flex flex-wrap gap-x-4 gap-y-2">
                 {selectedApplication.instagram && (
                   <a
                     href={`https://instagram.com/${selectedApplication.instagram.replace("@", "")}`}
@@ -1091,7 +1093,7 @@ const AdminAdvisors = () => {
                   <label className="mt-3 flex items-start gap-2 text-sm cursor-pointer">
                     <input
                       type="checkbox"
-                      className="mt-1"
+                      className="mt-0.5 h-5 w-5 shrink-0"
                       checked={identityConfirmed}
                       disabled={!verificationImages.selfie || !verificationImages.id}
                       onChange={(e) => setIdentityConfirmed(e.target.checked)}
@@ -1121,12 +1123,12 @@ const AdminAdvisors = () => {
 
               {/* Actions */}
               {selectedApplication.status === "pending" && (
-                <div className="flex gap-3 pt-4 border-t">
+                <div className="flex flex-col-reverse gap-3 pt-4 border-t sm:flex-row">
                   <Button
                     variant="destructive"
                     onClick={() => setConfirmAction("deny")}
                     disabled={isProcessing}
-                    className="flex-1 gap-2"
+                    className="h-11 flex-1 gap-2"
                   >
                     <XCircle className="w-4 h-4" />
                     Deny Application
@@ -1135,7 +1137,7 @@ const AdminAdvisors = () => {
                     onClick={() => setConfirmAction("approve")}
                     disabled={isProcessing || !identityConfirmed}
                     title={identityConfirmed ? undefined : "Confirm the identity check first"}
-                    className="flex-1 gap-2"
+                    className="h-11 flex-1 gap-2"
                   >
                     <CheckCircle className="w-4 h-4" />
                     Approve Application

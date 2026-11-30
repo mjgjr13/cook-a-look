@@ -246,7 +246,7 @@ const AdminPayments = () => {
       <section className="py-16 bg-card min-h-screen">
         <div className="container mx-auto px-6 lg:px-8 max-w-7xl">
           {/* Header */}
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-8">
             <div className="flex items-center gap-4">
               <div>
                 <h1 className="font-serif text-3xl md:text-4xl">
@@ -254,7 +254,7 @@ const AdminPayments = () => {
                 </h1>
               </div>
             </div>
-            <Button variant="outline" onClick={loadData}>
+            <Button variant="outline" onClick={loadData} className="self-start sm:self-auto">
               <RefreshCw className="w-4 h-4 mr-2" />
               Refresh
             </Button>
@@ -357,8 +357,8 @@ const AdminPayments = () => {
 
           {/* Tabs */}
           <Tabs defaultValue="withdrawals" className="space-y-6">
-            <TabsList>
-              <TabsTrigger value="withdrawals" className="relative">
+            <TabsList className="grid h-11 w-full grid-cols-2 sm:inline-flex sm:h-10 sm:w-auto">
+              <TabsTrigger value="withdrawals" className="relative h-full">
                 Withdrawal Requests
                 {pendingWithdrawals.length > 0 && (
                   <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
@@ -366,7 +366,7 @@ const AdminPayments = () => {
                   </span>
                 )}
               </TabsTrigger>
-              <TabsTrigger value="payments">Payment History</TabsTrigger>
+              <TabsTrigger value="payments" className="h-full">Payment History</TabsTrigger>
             </TabsList>
 
             {/* Withdrawals Tab */}

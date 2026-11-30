@@ -138,7 +138,7 @@ const AdminConcierge = () => {
             </Card>
 
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0">
+              <CardHeader className="flex flex-col gap-3 space-y-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                 <CardTitle className="text-lg">Feedback</CardTitle>
                 <div className="flex gap-1">
                   {([

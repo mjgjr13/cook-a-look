@@ -103,7 +103,7 @@ const AdminDisputes = () => {
   return (
     <Layout>
       <div className="container mx-auto px-4 py-8">
-        <div className="mb-8 flex items-center justify-between">
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="font-serif text-3xl md:text-4xl flex items-center gap-2">
               <ShieldAlert className="h-7 w-7 text-primary" />
@@ -113,7 +113,7 @@ const AdminDisputes = () => {
               Review booking disputes and inspect session recordings.
             </p>
           </div>
-          <Button variant="outline" size="sm" onClick={load}>
+          <Button variant="outline" size="sm" onClick={load} className="self-start sm:self-auto">
             <RefreshCw className="h-4 w-4 mr-2" /> Refresh
           </Button>
         </div>

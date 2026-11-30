@@ -2,45 +2,70 @@ import { Helmet } from "react-helmet-async";
 import { Download } from "lucide-react";
 import Layout from "@/components/layout/Layout";
 
-type Asset = {
-  label: string;
+type FileLink = { label: string; href: string };
+
+type AssetGroup = {
+  title: string;
   description: string;
-  href: string;
-  filename: string;
+  files: FileLink[];
 };
 
-const assets: Asset[] = [
+const brand = (name: string) => `/brand/${name}`;
+
+const KIT_HREF = brand("cook-a-look-brand-kit.zip");
+
+const assetGroups: AssetGroup[] = [
   {
-    label: "SVG",
-    description: "Vector source. Scales infinitely. Best for web and digital.",
-    href: "/brand/cook-a-look-logo.svg",
-    filename: "cook-a-look-logo.svg",
+    title: "Logo · black",
+    description: "Transparent background. For light backgrounds.",
+    files: [
+      { label: "SVG", href: brand("cook-a-look-logo-black.svg") },
+      { label: "EPS", href: brand("cook-a-look-logo-black.eps") },
+      { label: "PNG 512", href: brand("cook-a-look-logo-black-512.png") },
+      { label: "PNG 1024", href: brand("cook-a-look-logo-black-1024.png") },
+      { label: "PNG 2600", href: brand("cook-a-look-logo-black-2600.png") },
+    ],
   },
   {
-    label: "EPS",
-    description: "Vector format for print shops, Illustrator, and signage.",
-    href: "/brand/cook-a-look-logo.eps",
-    filename: "cook-a-look-logo.eps",
+    title: "Logo · white",
+    description: "Transparent background. For dark backgrounds and photos.",
+    files: [
+      { label: "SVG", href: brand("cook-a-look-logo-white.svg") },
+      { label: "EPS", href: brand("cook-a-look-logo-white.eps") },
+      { label: "PNG 512", href: brand("cook-a-look-logo-white-512.png") },
+      { label: "PNG 1024", href: brand("cook-a-look-logo-white-1024.png") },
+      { label: "PNG 2600", href: brand("cook-a-look-logo-white-2600.png") },
+    ],
   },
   {
-    label: "PNG · 512px",
-    description: "Transparent background. Social avatars and small placements.",
-    href: "/brand/cook-a-look-logo-512.png",
-    filename: "cook-a-look-logo-512.png",
+    title: "Logo on a solid background",
+    description: "For places that need a filled image, such as slides or documents.",
+    files: [
+      { label: "Black on white", href: brand("cook-a-look-logo-black-on-white-2600.png") },
+      { label: "White on black", href: brand("cook-a-look-logo-white-on-black-2600.png") },
+    ],
   },
   {
-    label: "PNG · 1024px",
-    description: "Transparent background. Newsletters and presentations.",
-    href: "/brand/cook-a-look-logo-1024.png",
-    filename: "cook-a-look-logo-1024.png",
+    title: "Sunglasses icon",
+    description: "The mark on its own, transparent background. For favicons, watermarks and small spaces.",
+    files: [
+      { label: "Black SVG", href: brand("cook-a-look-icon-black.svg") },
+      { label: "Black PNG", href: brand("cook-a-look-icon-black-1024.png") },
+      { label: "White SVG", href: brand("cook-a-look-icon-white.svg") },
+      { label: "White PNG", href: brand("cook-a-look-icon-white-1024.png") },
+    ],
   },
   {
-    label: "PNG · 2600px",
-    description: "Transparent background. Print, banners, and large displays.",
-    href: "/brand/cook-a-look-logo-2600.png",
-    filename: "cook-a-look-logo-2600.png",
+    title: "Profile picture",
+    description: "Square, 1080 × 1080. For Instagram and other social profiles.",
+    files: [
+      { label: "White on black", href: brand("cook-a-look-profile-white-on-black-1080.png") },
+      { label: "Black on white", href: brand("cook-a-look-profile-black-on-white-1080.png") },
+    ],
   },
 ];
+
+const fileName = (href: string) => href.split("/").pop() ?? href;
 
 const Brand = () => {
   return (
@@ -49,7 +74,7 @@ const Brand = () => {
         <title>Press Kit & Brand Assets | Cook A Look</title>
         <meta
           name="description"
-          content="Download the Cook A Look logo in SVG, EPS, and PNG formats for editorial, press, and promotional use."
+          content="Download the Cook A Look logo in black and white, as SVG, EPS, and transparent PNG, for editorial, press, and promotional use."
         />
         <link rel="canonical" href="https://www.cookalook.com/brand" />
       </Helmet>
@@ -71,48 +96,61 @@ const Brand = () => {
           </p>
         </div>
 
-        {/* Logo previews */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-16">
-          <div className="bg-background border border-border rounded-sm p-12 flex items-center justify-center min-h-[200px]">
-            <img
-              src="/brand/cook-a-look-logo.svg"
-              alt="Cook A Look logo on light background"
-              className="w-full max-w-[320px]"
-            />
-          </div>
-          <div className="bg-primary rounded-sm p-12 flex items-center justify-center min-h-[200px]">
-            <img
-              src="/brand/cook-a-look-logo.svg"
-              alt="Cook A Look logo on dark background"
-              className="w-full max-w-[320px] invert"
-            />
-          </div>
+        <a
+          href={KIT_HREF}
+          download={fileName(KIT_HREF)}
+          className="mt-10 inline-flex h-12 items-center gap-2 bg-primary px-6 font-sans text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-200 ease-out active:scale-[0.98] can-hover:hover:bg-charcoal"
+        >
+          <Download size={16} aria-hidden="true" />
+          Download the full kit (ZIP)
+        </a>
+
+        {/* Logo previews: the checkerboard shows the transparent background */}
+        <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
+          <figure className="m-0">
+            <div className="flex min-h-[180px] items-center justify-center border border-border bg-background p-8 sm:p-12">
+              <img src={brand("cook-a-look-logo-black.svg")} alt="Cook A Look logo in black" className="w-full max-w-[300px]" />
+            </div>
+            <figcaption className="mt-2 font-sans text-sm text-muted-foreground">Black, for light backgrounds</figcaption>
+          </figure>
+          <figure className="m-0">
+            <div className="flex min-h-[180px] items-center justify-center bg-primary p-8 sm:p-12">
+              <img src={brand("cook-a-look-logo-white.svg")} alt="Cook A Look logo in white" className="w-full max-w-[300px]" />
+            </div>
+            <figcaption className="mt-2 font-sans text-sm text-muted-foreground">White, for dark backgrounds</figcaption>
+          </figure>
+          <figure className="m-0">
+            <div className="flex min-h-[180px] items-center justify-center border border-border bg-[length:16px_16px] bg-[conic-gradient(#e7e2d8_25%,#fff_0_50%,#e7e2d8_0_75%,#fff_0)] p-8 sm:p-12">
+              <img src={brand("cook-a-look-logo-black.svg")} alt="Cook A Look logo on a transparent background" className="w-full max-w-[300px]" />
+            </div>
+            <figcaption className="mt-2 font-sans text-sm text-muted-foreground">Transparent background on every logo file</figcaption>
+          </figure>
         </div>
 
         {/* Downloads */}
         <div className="mt-16">
-          <h3 className="font-serif text-2xl text-primary mb-8">Downloads</h3>
+          <h3 className="font-serif text-2xl text-primary mb-6">Downloads</h3>
           <div className="divide-y divide-border border-t border-b border-border">
-            {assets.map((asset) => (
-              <a
-                key={asset.href}
-                href={asset.href}
-                download={asset.filename}
-                className="flex items-center justify-between gap-6 py-5 group hover:bg-secondary/30 transition-colors px-2 -mx-2"
-              >
-                <div className="min-w-0">
-                  <div className="font-serif text-lg text-primary">
-                    {asset.label}
-                  </div>
-                  <div className="font-sans text-sm text-muted-foreground mt-1">
-                    {asset.description}
-                  </div>
+            {assetGroups.map((group) => (
+              <div key={group.title} className="flex flex-col gap-4 py-6 md:flex-row md:items-center md:justify-between md:gap-8">
+                <div className="min-w-0 md:max-w-sm">
+                  <div className="font-serif text-lg text-primary">{group.title}</div>
+                  <div className="font-sans text-sm text-muted-foreground mt-1">{group.description}</div>
                 </div>
-                <div className="flex items-center gap-2 font-sans text-xs tracking-[0.2em] uppercase text-primary group-hover:translate-x-1 transition-transform shrink-0">
-                  Download
-                  <Download size={14} />
+                <div className="flex flex-wrap gap-2 md:justify-end">
+                  {group.files.map((file) => (
+                    <a
+                      key={file.href}
+                      href={file.href}
+                      download={fileName(file.href)}
+                      className="inline-flex h-10 items-center gap-1.5 border border-border bg-background px-3 font-sans text-sm text-primary transition-colors can-hover:hover:border-foreground"
+                    >
+                      <Download size={14} aria-hidden="true" />
+                      {file.label}
+                    </a>
+                  ))}
                 </div>
-              </a>
+              </div>
             ))}
           </div>
         </div>
@@ -129,9 +167,9 @@ const Brand = () => {
           <div>
             <h3 className="font-serif text-2xl text-primary mb-4">Color</h3>
             <p className="font-sans text-sm text-muted-foreground leading-relaxed">
-              The default logo is charcoal on a light background. On dark
-              surfaces, use the inverted (white) version. Do not recolor the
-              logo or apply gradients, shadows, or effects.
+              Use the black logo on light backgrounds and the white logo on
+              dark backgrounds or photos. Do not recolor the logo or apply
+              gradients, shadows, or effects.
             </p>
           </div>
           <div>

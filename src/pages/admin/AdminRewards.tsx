@@ -300,7 +300,7 @@ const AdminRewards = () => {
   return (
     <Layout>
       <div className="container mx-auto px-4 py-8">
-        <div className="mb-8 flex items-center justify-between">
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
             <div>
               <h1 className="font-serif text-3xl md:text-4xl">Rewards Management</h1>
@@ -311,7 +311,7 @@ const AdminRewards = () => {
           </div>
           <Dialog open={manualCreditOpen} onOpenChange={setManualCreditOpen}>
             <DialogTrigger asChild>
-              <Button>
+              <Button className="self-start sm:self-auto">
                 <Plus className="w-4 h-4 mr-2" />
                 Manual Award
               </Button>
@@ -376,7 +376,7 @@ const AdminRewards = () => {
         </div>
 
         <Tabs defaultValue="settings" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:h-10 sm:grid-cols-4 sm:gap-0 [&>button]:h-10 sm:[&>button]:h-auto">
             <TabsTrigger value="settings" className="flex items-center gap-2">
               <Settings className="w-4 h-4" />
               Settings
