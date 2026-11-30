@@ -96,15 +96,10 @@ const AdvisorPlanCard = () => {
     }
   };
 
-  if (loadError) {
-    return (
-      <Card className="mb-8">
-        <CardContent className="py-6 text-sm text-muted-foreground">
-          Your plan couldn't be loaded right now. Please refresh the page.
-        </CardContent>
-      </Card>
-    );
-  }
+  // If plans can't be reached (e.g. the backend hasn't been updated yet), show
+  // nothing rather than an error: everything else on the page still works and
+  // advisors stay on pay as you go.
+  if (loadError) return null;
   if (!status) {
     return (
       <Card className="mb-8">
