@@ -24,6 +24,9 @@ interface FeaturedAdvisor {
   advisor_approved?: boolean | null;
 }
 
+/** Homepage spots set aside for Pro plan advisors (the other spots go by popularity). */
+const PRO_SPOTS = 2;
+
 const useFeaturedAdvisors = () => {
   return useQuery({
     queryKey: ['featured-advisors'],
@@ -37,16 +40,16 @@ const useFeaturedAdvisors = () => {
       if (error) throw error;
       if (!advisorsData || advisorsData.length === 0) return [];
 
-      // Four homepage spots. Pro plan advisors come first (a Pro perk), taking
-      // turns daily if there are more than four; the most popular advisors
-      // fill whatever is left (see lib/advisorRanking). Sample profiles never
-      // count as Pro.
+      // Four homepage spots. Up to PRO_SPOTS go to Pro plan advisors (a Pro
+      // perk: eligible, not guaranteed), taking turns daily; the rest always go
+      // to the most popular advisors (see lib/advisorRanking), Pro or not.
+      // Sample profiles never count as Pro.
       const all = (advisorsData as FeaturedAdvisor[])
         .map((a) => ({ ...withSampleContent(a), popularityRank: ranks.get(a.id) ?? null }));
       const pro = all
         .filter((a) => proIds.has(a.id) && !a.isSample)
         .sort((a, b) => dailyRotationKey(a.id) - dailyRotationKey(b.id))
-        .slice(0, 4);
+        .slice(0, PRO_SPOTS);
       const rest = all.filter((a) => !pro.includes(a)).sort(compareTopAdvisors);
       return [...pro, ...rest].slice(0, 4);
     }

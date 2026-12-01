@@ -36,7 +36,7 @@ export const ADVISOR_PLANS: AdvisorPlan[] = [
   {
     id: "pro", name: "Pro", monthlyUsd: 149, feePercent: 9,
     bestFor: "Over about $3,300 a month in bookings",
-    perks: ["Everything in Growth", "Lowest fee on every booking", "Featured on the Cook A Look homepage", "Priority email and phone support"],
+    perks: ["Everything in Growth", "Lowest fee on every booking", "Eligible for homepage featuring", "Priority email and phone support"],
   },
 ];
 

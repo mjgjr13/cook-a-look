@@ -12,7 +12,7 @@ Advisors set an **hourly rate**, minimum **$35** (`MIN_HOURLY_RATE`, DB check `p
 |---|---|---|---|---|
 | Pay as you go | $0 | 15% | under $1,633 | everything needed to get booked |
 | Growth | $49 | 12% | $1,633 to $3,333 | priority email support (manual) |
-| Pro | $149 | 9% | over $3,333 | priority email + phone support (manual); first claim on the 4 homepage Featured advisors spots (built: `get_pro_advisor_ids` + FeaturedAdvisors, rotating daily if more than 4 Pro, sample profiles excluded, popular advisors fill the rest) |
+| Pro | $149 | 9% | over $3,333 | priority email + phone support (manual); eligible for homepage featuring: up to 2 of the 4 Featured advisors spots rotate daily among Pro advisors (`PRO_SPOTS` in FeaturedAdvisors, `get_pro_advisor_ids`), the rest go by popularity; sample profiles excluded; not guaranteed |
 
 The fee is a percentage of the session price (tax and any client booking fee excluded), using the advisor's plan **at the moment the client pays**, stored per payment in `payments.fee_percent`. Stripe processing comes out of the platform's share.
 
