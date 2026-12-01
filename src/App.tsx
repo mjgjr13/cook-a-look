@@ -28,6 +28,7 @@ const AdvisorAgreement = lazy(() => import("./pages/AdvisorAgreement"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 import NotFound from "./pages/NotFound";
 const OgPreview = lazy(() => import("./pages/OgPreview"));
+const HomepageTest = lazy(() => import("./pages/HomepageTest"));
 const Brand = lazy(() => import("./pages/Brand"));
 const AIConcierge = lazy(() => import("./pages/StyleConcierge"));
 const FAQ = lazy(() => import("./pages/FAQ"));
@@ -76,6 +77,7 @@ const App = () => (
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/brand" element={<Brand />} />
             <Route path="/og-preview" element={<OgPreview />} />
+            <Route path="/preview/homepage" element={<HomepageTest />} />
             
             {/* Client Dashboard - Protected */}
             <Route path="/dashboard" element={
