@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.1"
   }
   public: {
     Tables: {
@@ -375,6 +375,50 @@ export type Database = {
         }
         Relationships: []
       }
+      advisor_payout_accounts: {
+        Row: {
+          advisor_id: string
+          country: string
+          created_at: string
+          details_submitted: boolean
+          payouts_enabled: boolean
+          requirements_due: number
+          stripe_account_id: string
+          transfers_active: boolean
+          updated_at: string
+        }
+        Insert: {
+          advisor_id: string
+          country: string
+          created_at?: string
+          details_submitted?: boolean
+          payouts_enabled?: boolean
+          requirements_due?: number
+          stripe_account_id: string
+          transfers_active?: boolean
+          updated_at?: string
+        }
+        Update: {
+          advisor_id?: string
+          country?: string
+          created_at?: string
+          details_submitted?: boolean
+          payouts_enabled?: boolean
+          requirements_due?: number
+          stripe_account_id?: string
+          transfers_active?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "advisor_payout_accounts_advisor_id_fkey"
+            columns: ["advisor_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       advisor_profiles: {
         Row: {
           application_status: string
@@ -494,6 +538,53 @@ export type Database = {
             foreignKeyName: "advisor_reviews_client_id_fkey"
             columns: ["client_id"]
             isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      advisor_subscriptions: {
+        Row: {
+          advisor_id: string
+          cancel_at_period_end: boolean
+          created_at: string
+          current_period_end: string | null
+          past_due_since: string | null
+          plan_id: string
+          status: string
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          advisor_id: string
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string | null
+          past_due_since?: string | null
+          plan_id: string
+          status: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          advisor_id?: string
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string | null
+          past_due_since?: string | null
+          plan_id?: string
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "advisor_subscriptions_advisor_id_fkey"
+            columns: ["advisor_id"]
+            isOneToOne: true
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -654,7 +745,9 @@ export type Database = {
           cancellation_reason: string | null
           cancelled_at: string | null
           cancelled_by: string | null
+          client_confirmed_at: string | null
           client_id: string
+          client_timezone: string | null
           completed_at: string | null
           corporate_details: Json | null
           created_at: string | null
@@ -685,7 +778,9 @@ export type Database = {
           cancellation_reason?: string | null
           cancelled_at?: string | null
           cancelled_by?: string | null
+          client_confirmed_at?: string | null
           client_id: string
+          client_timezone?: string | null
           completed_at?: string | null
           corporate_details?: Json | null
           created_at?: string | null
@@ -716,7 +811,9 @@ export type Database = {
           cancellation_reason?: string | null
           cancelled_at?: string | null
           cancelled_by?: string | null
+          client_confirmed_at?: string | null
           client_id?: string
+          client_timezone?: string | null
           completed_at?: string | null
           corporate_details?: Json | null
           created_at?: string | null
@@ -1098,12 +1195,14 @@ export type Database = {
           advisor_id: string
           advisor_payout: number | null
           amount: number
+          booking_fee: number
           booking_id: string | null
           client_id: string
           created_at: string | null
           currency: string | null
           escrow_release_at: string | null
           escrow_status: string | null
+          fee_percent: number | null
           id: string
           meeting_started_at: string | null
           platform_fee: number | null
@@ -1113,18 +1212,25 @@ export type Database = {
           stripe_transfer_id: string | null
           tax_amount: number | null
           total_amount: number
+          transfer_amount_cents: number | null
+          transfer_currency: string | null
+          transfer_error: string | null
+          transfer_status: string | null
+          transferred_at: string | null
           updated_at: string | null
         }
         Insert: {
           advisor_id: string
           advisor_payout?: number | null
           amount: number
+          booking_fee?: number
           booking_id?: string | null
           client_id: string
           created_at?: string | null
           currency?: string | null
           escrow_release_at?: string | null
           escrow_status?: string | null
+          fee_percent?: number | null
           id?: string
           meeting_started_at?: string | null
           platform_fee?: number | null
@@ -1134,18 +1240,25 @@ export type Database = {
           stripe_transfer_id?: string | null
           tax_amount?: number | null
           total_amount: number
+          transfer_amount_cents?: number | null
+          transfer_currency?: string | null
+          transfer_error?: string | null
+          transfer_status?: string | null
+          transferred_at?: string | null
           updated_at?: string | null
         }
         Update: {
           advisor_id?: string
           advisor_payout?: number | null
           amount?: number
+          booking_fee?: number
           booking_id?: string | null
           client_id?: string
           created_at?: string | null
           currency?: string | null
           escrow_release_at?: string | null
           escrow_status?: string | null
+          fee_percent?: number | null
           id?: string
           meeting_started_at?: string | null
           platform_fee?: number | null
@@ -1155,6 +1268,11 @@ export type Database = {
           stripe_transfer_id?: string | null
           tax_amount?: number | null
           total_amount?: number
+          transfer_amount_cents?: number | null
+          transfer_currency?: string | null
+          transfer_error?: string | null
+          transfer_status?: string | null
+          transferred_at?: string | null
           updated_at?: string | null
         }
         Relationships: [
@@ -1242,6 +1360,7 @@ export type Database = {
           style_tags: string[] | null
           target_demographics: string[] | null
           terms_accepted_at: string | null
+          timezone: string | null
           updated_at: string | null
           use_cases: string[] | null
           user_id: string | null
@@ -1290,6 +1409,7 @@ export type Database = {
           style_tags?: string[] | null
           target_demographics?: string[] | null
           terms_accepted_at?: string | null
+          timezone?: string | null
           updated_at?: string | null
           use_cases?: string[] | null
           user_id?: string | null
@@ -1338,6 +1458,7 @@ export type Database = {
           style_tags?: string[] | null
           target_demographics?: string[] | null
           terms_accepted_at?: string | null
+          timezone?: string | null
           updated_at?: string | null
           use_cases?: string[] | null
           user_id?: string | null
@@ -1746,6 +1867,10 @@ export type Database = {
         Args: { _booking_id: string; _user_id: string }
         Returns: boolean
       }
+      can_open_dispute: {
+        Args: { p_booking_id: string; p_payment_id: string }
+        Returns: boolean
+      }
       cancel_booking: {
         Args: { p_booking_id: string; p_reason?: string }
         Returns: undefined
@@ -1759,6 +1884,10 @@ export type Database = {
           refund_percentage: number
           total_cents: number
         }[]
+      }
+      client_confirm_session: {
+        Args: { p_booking_id: string }
+        Returns: undefined
       }
       complete_due_bookings: { Args: never; Returns: number }
       confirm_paid_booking: {
@@ -1803,6 +1932,23 @@ export type Database = {
           reduced_fee_unlocked: boolean
         }[]
       }
+      get_advisor_open_dates: {
+        Args: {
+          p_advisor_id: string
+          p_client_tz?: string
+          p_duration_minutes?: number
+        }
+        Returns: {
+          open_date: string
+        }[]
+      }
+      get_advisor_popularity_ranks: {
+        Args: never
+        Returns: {
+          advisor_id: string
+          popularity_rank: number
+        }[]
+      }
       get_advisor_public_profile: {
         Args: { advisor_profile_id: string }
         Returns: {
@@ -1839,6 +1985,12 @@ export type Database = {
           review_text: string
           reviewer_avatar_url: string
           reviewer_first_name: string
+        }[]
+      }
+      get_advisors_accepting_bookings: {
+        Args: never
+        Returns: {
+          advisor_id: string
         }[]
       }
       get_all_advisor_profiles_including_demo: {
@@ -1910,6 +2062,18 @@ export type Database = {
           day_start: string
         }[]
       }
+      get_due_advisor_transfers: {
+        Args: { p_limit?: number }
+        Returns: {
+          advisor_id: string
+          advisor_payout: number
+          amount: number
+          booking_id: string
+          payment_id: string
+          stripe_account_id: string
+          stripe_payment_intent_id: string
+        }[]
+      }
       get_public_advisor_profiles: {
         Args: never
         Returns: {
@@ -1971,6 +2135,10 @@ export type Database = {
       }
       is_allowed_image_object: {
         Args: { p_metadata: Json; p_name: string }
+        Returns: boolean
+      }
+      is_bookable_time: {
+        Args: { p_advisor_id: string; p_end_time: string; p_start_time: string }
         Returns: boolean
       }
       is_booking_participant: {
