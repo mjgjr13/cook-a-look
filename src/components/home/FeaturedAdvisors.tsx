@@ -6,7 +6,7 @@ import { publicSupabase } from "@/integrations/supabase/publicClient";
 import { supabase } from "@/integrations/supabase/client";
 import { optimizedImageUrl, fallbackToOriginal } from "@/lib/imageUrl";
 import { withSampleContent } from "@/lib/sampleAdvisors";
-import { compareTopAdvisors, fetchPopularityRanks } from "@/lib/advisorRanking";
+import { compareTopAdvisors, dailyRotationKey, fetchPopularityRanks, fetchProAdvisorIds } from "@/lib/advisorRanking";
 
 interface FeaturedAdvisor {
   id: string;
@@ -28,19 +28,27 @@ const useFeaturedAdvisors = () => {
   return useQuery({
     queryKey: ['featured-advisors'],
     queryFn: async () => {
-      const [{ data: advisorsData, error }, ranks] = await Promise.all([
+      const [{ data: advisorsData, error }, ranks, proIds] = await Promise.all([
         publicSupabase.rpc('get_public_advisor_profiles'),
         fetchPopularityRanks(),
+        fetchProAdvisorIds(),
       ]);
 
       if (error) throw error;
       if (!advisorsData || advisorsData.length === 0) return [];
 
-      // The four homepage spots always go to the four most popular advisors (see lib/advisorRanking).
-      return (advisorsData as FeaturedAdvisor[])
-        .map((a) => ({ ...withSampleContent(a), popularityRank: ranks.get(a.id) ?? null }))
-        .sort(compareTopAdvisors)
+      // Four homepage spots. Pro plan advisors come first (a Pro perk), taking
+      // turns daily if there are more than four; the most popular advisors
+      // fill whatever is left (see lib/advisorRanking). Sample profiles never
+      // count as Pro.
+      const all = (advisorsData as FeaturedAdvisor[])
+        .map((a) => ({ ...withSampleContent(a), popularityRank: ranks.get(a.id) ?? null }));
+      const pro = all
+        .filter((a) => proIds.has(a.id) && !a.isSample)
+        .sort((a, b) => dailyRotationKey(a.id) - dailyRotationKey(b.id))
         .slice(0, 4);
+      const rest = all.filter((a) => !pro.includes(a)).sort(compareTopAdvisors);
+      return [...pro, ...rest].slice(0, 4);
     }
   });
 };
@@ -61,6 +69,7 @@ const FeaturedAdvisors = () => {
             <p className="mt-3 max-w-xl text-muted-foreground">
               Book a one-on-one session by video or in person, at a time that suits you.
             </p>
+            <p className="mt-1 text-xs text-muted-foreground">Featured spots go to our Pro advisors and most-booked advisors.</p>
           </div>
           <Link to="/advisors" className="text-sm font-semibold text-foreground underline underline-offset-4 hover:text-gold">
             See all advisors

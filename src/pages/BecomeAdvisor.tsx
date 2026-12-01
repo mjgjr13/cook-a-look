@@ -817,11 +817,11 @@ const BecomeAdvisor = () => {
           <div className="text-center max-w-2xl mx-auto mb-10">
             <h2 id="advisor-pricing-heading" className="font-serif text-3xl mb-4">Simple pricing. Start free.</h2>
             <p className="font-sans text-muted-foreground">
-              Everyone starts on pay as you go. If you get busy, a monthly plan lowers your fee per booking.
-              Type in what you expect to earn and we'll show the cheapest option.
+              Everyone starts on Pay as you go. As you get busy, a monthly plan lowers your fee and adds more
+              support and visibility. Your dashboard tells you when switching would save you money.
             </p>
           </div>
-          <PlanComparison initialRevenue={1000} />
+          <PlanComparison />
           <p className="mt-4 text-sm text-center text-muted-foreground">
             Example: on a $100 session you keep $85 on Pay as you go, $88 on Growth or $91 on Pro. Full details in the{" "}
             <Link to="/advisor-agreement" className="text-gold hover:underline">Advisor Agreement</Link>.

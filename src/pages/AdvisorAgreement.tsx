@@ -91,7 +91,7 @@ const AdvisorAgreement = () => {
                 <li>Moving to a higher plan takes effect straight away; Stripe adjusts the charge for the rest of the month.</li>
                 <li>Moving back to Pay as you go takes effect at the end of the month you've paid for. We don't refund part-months unless the law requires it.</li>
                 <li>If a monthly charge fails, your plan's fee holds for 7 days while it's retried. After that, new bookings use the Pay as you go fee until it's paid.</li>
-                <li>Growth and Pro include priority email support (a reply within 1 business day). Pro also includes a quarterly profile and pricing review.</li>
+                <li>Growth includes priority email support. Pro includes priority email and phone support, and Pro advisors take turns in the homepage "Featured advisors" spots alongside our most-booked advisors. Featured placement depends on having an approved, published profile; we may remove it from any profile that breaks this agreement.</li>
                 <li>We may suggest a cheaper plan based on your last two months, but we never change your plan for you.</li>
                 <li>Sales taxes may be added to monthly charges and fees where the law requires.</li>
                 <li>We'll give you at least 30 days' notice before changing plan prices or fees.</li>

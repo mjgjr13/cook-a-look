@@ -63,3 +63,33 @@ export const fetchAdvisorsAcceptingBookings = async (): Promise<Set<string> | nu
     return null;
   }
 };
+
+type ProRpc = (fn: "get_pro_advisor_ids") => PromiseLike<{
+  data: { advisor_id: string }[] | null;
+  error: unknown;
+}>;
+
+/** Advisors on the Pro plan right now (empty if unavailable, so nothing breaks). */
+export const fetchProAdvisorIds = async (): Promise<Set<string>> => {
+  try {
+    const { data, error } = await (publicSupabase.rpc as unknown as ProRpc)("get_pro_advisor_ids");
+    if (error || !data) return new Set();
+    return new Set(data.map((r) => r.advisor_id));
+  } catch {
+    return new Set();
+  }
+};
+
+/**
+ * Same order every visitor sees on a given day, a different order the next day.
+ * Used so that when more than four Pro advisors exist, they take turns.
+ */
+export const dailyRotationKey = (id: string, date = new Date()): number => {
+  const seed = `${id}:${date.toISOString().slice(0, 10)}`;
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+};

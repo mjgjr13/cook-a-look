@@ -217,7 +217,7 @@ const AdvisorPlanCard = () => {
         <p className="text-sm mb-4 text-muted-foreground">
           Compare the plans for your own numbers. We never change your plan for you.
         </p>
-        <PlanComparison initialRevenue={status.last30Revenue || 1000} currentPlan={current.id} renderAction={action} />
+        <PlanComparison revenue={status.last30Revenue} currentPlan={current.id} renderAction={action} />
         {(onPaid || status.status) && (
           <div className="mt-5 flex flex-wrap gap-2">
             {status.cancelAtPeriodEnd && (

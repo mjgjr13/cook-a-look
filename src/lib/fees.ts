@@ -26,17 +26,17 @@ export const ADVISOR_PLANS: AdvisorPlan[] = [
   {
     id: "payg", name: "Pay as you go", monthlyUsd: 0, feePercent: 15,
     bestFor: "Starting out, or under about $1,600 a month in bookings",
-    perks: ["Everything you need to take bookings and get paid"],
+    perks: ["Your own booking page and link", "Payments, reminders and video built in", "Client list and reviews"],
   },
   {
     id: "growth", name: "Growth", monthlyUsd: 49, feePercent: 12,
     bestFor: "About $1,600 to $3,300 a month in bookings",
-    perks: ["Priority email support, reply within 1 business day"],
+    perks: ["Everything in Pay as you go", "Lower fee on every booking", "Priority email support"],
   },
   {
     id: "pro", name: "Pro", monthlyUsd: 149, feePercent: 9,
     bestFor: "Over about $3,300 a month in bookings",
-    perks: ["Priority email support, reply within 1 business day", "Quarterly profile and pricing review with the founder"],
+    perks: ["Everything in Growth", "Lowest fee on every booking", "Featured on the Cook A Look homepage", "Priority email and phone support"],
   },
 ];
 
