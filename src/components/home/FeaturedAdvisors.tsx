@@ -27,14 +27,19 @@ interface FeaturedAdvisor {
 
 /** Homepage spots set aside for Pro plan advisors (the other spots go by popularity). */
 const PRO_SPOTS = 2;
-/** On phones, how long each card stays before the row moves on by itself. */
-const MOBILE_AUTOPLAY_MS = 4000;
+/** On phones, roughly how long one card takes to glide past. */
+const MOBILE_SECONDS_PER_CARD = 8;
+/** On phones, how long after a swipe the row starts gliding again. */
+const MOBILE_RESUME_MS = 3000;
 
 /**
- * Phone-only carousel: every few seconds, scrolls the swipe row to the next
- * card and loops back to the first after the last. Does nothing at sm+ (where
- * the cards are a grid), for reduced-motion visitors, or while the tab is
- * hidden, and stops for good once the visitor touches the row.
+ * Phone-only carousel: the swipe row glides slowly to the left forever. The
+ * cards are rendered twice in a row (the second copy is phone-only and hidden
+ * from screen readers), so when the glide reaches the copy it jumps back by
+ * exactly one set — invisible, because the copy looks identical — and card 1
+ * always follows the last card. Snap-to-card is off while gliding and back on
+ * while the visitor swipes; gliding resumes a few seconds after they stop.
+ * Does nothing at sm+ (where the cards are a grid) or for reduced-motion visitors.
  */
 const useMobileAutoScroll = (ref: React.RefObject<HTMLDivElement>, itemCount: number) => {
   useEffect(() => {
@@ -43,27 +48,76 @@ const useMobileAutoScroll = (ref: React.RefObject<HTMLDivElement>, itemCount: nu
 
     const isPhone = window.matchMedia("(max-width: 639px)");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let stopped = false;
-    const stop = () => { stopped = true; };
-    row.addEventListener("touchstart", stop, { passive: true });
-    row.addEventListener("pointerdown", stop);
-    row.addEventListener("focusin", stop);
 
-    const id = window.setInterval(() => {
-      if (stopped || document.hidden || !isPhone.matches || reducedMotion.matches) return;
-      // Each card's scroll position, lined up with the row's left padding.
-      const pad = parseFloat(getComputedStyle(row).scrollPaddingLeft) || 0;
-      const stops = (Array.from(row.children) as HTMLElement[]).map((c) => c.offsetLeft - row.offsetLeft - pad);
-      const atEnd = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4;
-      const next = stops.find((x) => x > row.scrollLeft + 4);
-      row.scrollTo({ left: atEnd || next === undefined ? 0 : next, behavior: "smooth" });
-    }, MOBILE_AUTOPLAY_MS);
+    let paused = false;
+    let resumeTimer: number | undefined;
+    let pos = row.scrollLeft; // kept as a float so the slow glide isn't lost to pixel rounding
+    let last = 0;
+    let frame = 0;
+
+    const cards = () => Array.from(row.children) as HTMLElement[];
+    // Width of one full set of cards = distance from card 1 to its copy.
+    const setWidth = () => {
+      const c = cards();
+      return c.length > itemCount ? c[itemCount].offsetLeft - c[0].offsetLeft : 0;
+    };
+    // Distance from one card to the next (card width + gap).
+    const cardStep = () => {
+      const c = cards();
+      return c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : 0;
+    };
+
+    const tick = (now: number) => {
+      frame = requestAnimationFrame(tick);
+      const dt = last ? Math.min(now - last, 50) : 0;
+      last = now;
+      if (paused || !isPhone.matches || reducedMotion.matches) return;
+      const width = setWidth();
+      if (!width) return;
+      row.style.scrollSnapType = "none";
+      pos += (cardStep() / (MOBILE_SECONDS_PER_CARD * 1000)) * dt;
+      if (pos >= width) pos -= width;
+      row.scrollLeft = pos;
+    };
+    frame = requestAnimationFrame(tick);
+
+    const pause = () => {
+      paused = true;
+      window.clearTimeout(resumeTimer);
+      row.style.scrollSnapType = ""; // let the visitor's swipe snap to a card
+    };
+    const resumeSoon = () => {
+      window.clearTimeout(resumeTimer);
+      resumeTimer = window.setTimeout(() => {
+        const width = setWidth();
+        pos = row.scrollLeft;
+        if (width && pos >= width) pos -= width;
+        paused = false;
+      }, MOBILE_RESUME_MS);
+    };
+    // While paused, any scrolling (e.g. a swipe's momentum) pushes the restart back.
+    const onScroll = () => { if (paused) resumeSoon(); };
+    const onFocusOut = (e: FocusEvent) => {
+      if (!row.contains(e.relatedTarget as Node | null)) resumeSoon();
+    };
+
+    row.addEventListener("touchstart", pause, { passive: true });
+    row.addEventListener("touchend", resumeSoon);
+    row.addEventListener("touchcancel", resumeSoon);
+    row.addEventListener("scroll", onScroll, { passive: true });
+    row.addEventListener("focusin", pause);
+    row.addEventListener("focusout", onFocusOut);
 
     return () => {
-      window.clearInterval(id);
-      row.removeEventListener("touchstart", stop);
-      row.removeEventListener("pointerdown", stop);
-      row.removeEventListener("focusin", stop);
+      cancelAnimationFrame(frame);
+      window.clearTimeout(resumeTimer);
+      row.style.scrollSnapType = "";
+      row.removeEventListener("touchstart", pause);
+      row.removeEventListener("touchend", resumeSoon);
+      row.removeEventListener("touchcancel", resumeSoon);
+      row.removeEventListener("scroll", onScroll);
+      row.removeEventListener("focusin", pause);
+      row.removeEventListener("focusout", onFocusOut);
     };
   }, [ref, itemCount]);
 };
@@ -127,12 +181,18 @@ const FeaturedAdvisors = () => {
             <Loader2 className="w-8 h-8 animate-spin text-gold" />
           </div>
         ) : advisors && advisors.length > 0 ? (
-          // On phones the cards sit in a swipeable, auto-scrolling row (see useMobileAutoScroll); the next card peeks in so it reads as scrollable.
+          // On phones the cards sit in a swipeable, slowly gliding row (see useMobileAutoScroll); the next card peeks in so it reads as scrollable.
           <div ref={rowRef} className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
-            {advisors.map((advisor, index) => (
+            {/* Phones get a second, identical copy of the cards right after the first
+                so the glide can circle around (see useMobileAutoScroll). The copy is
+                hidden at sm+ and from screen readers/keyboard. */}
+            {[...advisors.map((advisor) => ({ advisor, copy: false })),
+              ...(advisors.length > 1 ? advisors.map((advisor) => ({ advisor, copy: true })) : []),
+            ].map(({ advisor, copy }) => (
               <article
-                key={advisor.id}
-                className="group flex w-[82%] shrink-0 snap-start flex-col sm:w-auto bg-background border border-border overflow-hidden transition-colors can-hover:hover:border-foreground cursor-pointer"
+                key={`${advisor.id}${copy ? "-copy" : ""}`}
+                aria-hidden={copy || undefined}
+                className={`${copy ? "sm:hidden " : ""}group flex w-[82%] shrink-0 snap-start flex-col sm:w-auto bg-background border border-border overflow-hidden transition-colors can-hover:hover:border-foreground cursor-pointer`}
                 onClick={() => handleCardClick(advisor.id)}
               >
                 <div className="relative aspect-[4/5] overflow-hidden bg-muted">
@@ -223,7 +283,7 @@ const FeaturedAdvisors = () => {
                       onClick={(e) => e.stopPropagation()}
                       asChild
                     >
-                      <Link to={`/advisors/${advisor.id}`}>View profile</Link>
+                      <Link to={`/advisors/${advisor.id}`} tabIndex={copy ? -1 : undefined}>View profile</Link>
                     </Button>
                   </div>
                 </div>
