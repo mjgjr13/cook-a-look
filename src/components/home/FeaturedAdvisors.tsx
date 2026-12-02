@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Star, Video, MapPin, Loader2, Sparkles, CheckCircle } from "lucide-react";
@@ -26,6 +27,46 @@ interface FeaturedAdvisor {
 
 /** Homepage spots set aside for Pro plan advisors (the other spots go by popularity). */
 const PRO_SPOTS = 2;
+/** On phones, how long each card stays before the row moves on by itself. */
+const MOBILE_AUTOPLAY_MS = 4000;
+
+/**
+ * Phone-only carousel: every few seconds, scrolls the swipe row to the next
+ * card and loops back to the first after the last. Does nothing at sm+ (where
+ * the cards are a grid), for reduced-motion visitors, or while the tab is
+ * hidden, and stops for good once the visitor touches the row.
+ */
+const useMobileAutoScroll = (ref: React.RefObject<HTMLDivElement>, itemCount: number) => {
+  useEffect(() => {
+    const row = ref.current;
+    if (!row || itemCount < 2) return;
+
+    const isPhone = window.matchMedia("(max-width: 639px)");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let stopped = false;
+    const stop = () => { stopped = true; };
+    row.addEventListener("touchstart", stop, { passive: true });
+    row.addEventListener("pointerdown", stop);
+    row.addEventListener("focusin", stop);
+
+    const id = window.setInterval(() => {
+      if (stopped || document.hidden || !isPhone.matches || reducedMotion.matches) return;
+      // Each card's scroll position, lined up with the row's left padding.
+      const pad = parseFloat(getComputedStyle(row).scrollPaddingLeft) || 0;
+      const stops = (Array.from(row.children) as HTMLElement[]).map((c) => c.offsetLeft - row.offsetLeft - pad);
+      const atEnd = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4;
+      const next = stops.find((x) => x > row.scrollLeft + 4);
+      row.scrollTo({ left: atEnd || next === undefined ? 0 : next, behavior: "smooth" });
+    }, MOBILE_AUTOPLAY_MS);
+
+    return () => {
+      window.clearInterval(id);
+      row.removeEventListener("touchstart", stop);
+      row.removeEventListener("pointerdown", stop);
+      row.removeEventListener("focusin", stop);
+    };
+  }, [ref, itemCount]);
+};
 
 const useFeaturedAdvisors = () => {
   return useQuery({
@@ -58,6 +99,8 @@ const useFeaturedAdvisors = () => {
 const FeaturedAdvisors = () => {
   const { data: advisors, isLoading, isError, refetch, isFetching } = useFeaturedAdvisors();
   const navigate = useNavigate();
+  const rowRef = useRef<HTMLDivElement>(null);
+  useMobileAutoScroll(rowRef, advisors?.length ?? 0);
 
   const handleCardClick = (advisorId: string) => {
     navigate(`/advisors/${advisorId}`);
@@ -84,8 +127,8 @@ const FeaturedAdvisors = () => {
             <Loader2 className="w-8 h-8 animate-spin text-gold" />
           </div>
         ) : advisors && advisors.length > 0 ? (
-          // On phones the cards sit in a swipeable row; the next card peeks in so it reads as scrollable.
-          <div className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
+          // On phones the cards sit in a swipeable, auto-scrolling row (see useMobileAutoScroll); the next card peeks in so it reads as scrollable.
+          <div ref={rowRef} className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
             {advisors.map((advisor, index) => (
               <article
                 key={advisor.id}
