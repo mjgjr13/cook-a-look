@@ -209,8 +209,10 @@ serve(async (req) => {
       finalStartTime = slotStartTime;
       finalEndTime = new Date(new Date(slotStartTime).getTime() + CORPORATE_VIRTUAL_HOURS * 3600_000).toISOString();
     } else if (isDynamicSlot && slotStartTime && slotEndTime) {
+      // The length that's reserved must be the length that's paid for, so the
+      // end time is worked out here from the paid hours, not taken from the browser.
       finalStartTime = slotStartTime;
-      finalEndTime = slotEndTime;
+      finalEndTime = new Date(new Date(slotStartTime).getTime() + hours * 3600_000).toISOString();
     } else if (slotId) {
       const { data: slot, error: slotError } = await supabaseAdmin
         .from("availability_slots")
@@ -220,6 +222,8 @@ serve(async (req) => {
       if (slotError || !slot) throw new Error("Time slot not found");
       if (slot.advisor_id !== advisorId) throw new Error("Slot does not belong to this advisor");
       if (slot.is_booked) throw new Error("This time slot is no longer available");
+      const slotHours = (new Date(slot.end_time).getTime() - new Date(slot.start_time).getTime()) / 3600_000;
+      if (Math.abs(slotHours - hours) > 0.01) throw new Error("Session length doesn't match the selected time slot");
       finalStartTime = slot.start_time;
       finalEndTime = slot.end_time;
     } else {
