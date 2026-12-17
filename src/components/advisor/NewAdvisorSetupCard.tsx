@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle2, Circle, Calendar, Image as ImageIcon, Eye, ArrowRight, Banknote } from "lucide-react";
+import { CheckCircle2, Circle, Calendar, Image as ImageIcon, Eye, ArrowRight, Banknote, UserRound } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import type { ProfileCompletionStatus } from "@/hooks/useAdvisorProfile";
@@ -32,6 +32,14 @@ const NewAdvisorSetupCard = ({
   if (isListed || hasBeenVisibleBefore) return null;
 
   const steps = [
+    {
+      id: "details",
+      label: "Complete your advisor details",
+      description: "Add your bio, location, languages, experience and session types (and corporate services, if you offer them)",
+      complete: completionStatus.hasDetails,
+      href: "/settings",
+      icon: UserRound,
+    },
     {
       id: "availability",
       label: "Set your availability",

@@ -344,7 +344,7 @@ const AdvisorDashboard = () => {
                     {[
                       !completionStatus.hasAvatar && "profile photo",
                       !completionStatus.hasPrice && "session price",
-                      !completionStatus.hasBio && "bio",
+                      !completionStatus.hasDetails && "advisor details (bio, location, languages)",
                       !completionStatus.hasAvailability && "availability",
                       !completionStatus.hasPortfolio && "portfolio photos",
                     ].filter(Boolean).join(", ")} still needed before you can go live.
@@ -361,7 +361,7 @@ const AdvisorDashboard = () => {
                       !completionStatus.hasAvailability &&
                       completionStatus.hasAvatar &&
                       completionStatus.hasPrice &&
-                      completionStatus.hasBio
+                      completionStatus.hasDetails
                         ? "/advisor-availability"
                         : "/settings"
                     }
@@ -369,7 +369,7 @@ const AdvisorDashboard = () => {
                     {!completionStatus.hasAvailability &&
                     completionStatus.hasAvatar &&
                     completionStatus.hasPrice &&
-                    completionStatus.hasBio
+                    completionStatus.hasDetails
                       ? "Set Availability"
                       : "Finish Setup"}
                     <ArrowRight className="w-4 h-4 ml-2" />

@@ -109,9 +109,10 @@ export const advisorApplicationSchema = z.object({
   email: emailSchema,
   phone: phoneSchema,
   experience: z.string().max(50, { message: "Experience must be less than 50 characters" }).optional(),
-  bio: bioSchema,
-  virtual: z.boolean(),
-  inPerson: z.boolean(),
+  // Bio and session types are filled in later from Settings, not at sign-up.
+  bio: bioSchema.optional(),
+  virtual: z.boolean().optional(),
+  inPerson: z.boolean().optional(),
   instagram: instagramSchema,
   tiktok: z.string().max(30).optional().or(z.literal("")),
   linkedin: z.string().max(200).optional().or(z.literal("")),

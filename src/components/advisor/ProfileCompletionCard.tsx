@@ -32,9 +32,9 @@ const ProfileCompletionCard = ({ completionStatus, isApproved }: ProfileCompleti
     },
     {
       id: "bio",
-      label: "Write Your Bio",
-      description: "Tell clients about yourself",
-      completed: completionStatus.hasBio,
+      label: "Complete Your Details",
+      description: "Bio, location, languages and experience",
+      completed: completionStatus.hasDetails,
       icon: FileText,
       link: "/settings",
     },

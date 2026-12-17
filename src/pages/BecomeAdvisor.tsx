@@ -6,7 +6,6 @@ import Seo from "@/components/Seo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { resizeImageFile, getImageDimensions, MIN_PROFILE_PHOTO_PX } from "@/lib/imageResize";
-import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { motion, AnimatePresence } from "framer-motion";
@@ -25,7 +24,6 @@ import {
   Check,
   Eye,
   EyeOff,
-  AlertCircle,
   CheckCircle2,
   Upload,
   Video,
@@ -42,23 +40,18 @@ import {
   validateFile,
   nameSchema,
   emailSchema,
-  bioSchema,
   instagramSchema,
   passwordSchema
 } from "@/lib/validations";
 import { z } from "zod";
 import LivenessCamera from "@/components/LivenessCamera";
 import { supabase } from "@/integrations/supabase/client";
-import GooglePlacesAutocomplete from "@/components/ui/google-places-autocomplete";
-import ExperienceSelect from "@/components/advisor/ExperienceSelect";
 import PricingInput from "@/components/advisor/PricingInput";
 import IDUploadWithCamera from "@/components/advisor/IDUploadWithCamera";
 import BiometricConsentScreen from "@/components/advisor/BiometricConsentScreen";
 import { InternationalPhoneInput } from "@/components/ui/international-phone-input";
 import CategorySelect, { CLIENT_FOCUS_OPTIONS, USE_CASE_OPTIONS, STYLE_CATEGORY_OPTIONS } from "@/components/advisor/CategorySelect";
-import CorporateServicesFields, { CorporateRatesFields, EMPTY_CORPORATE, corporateError, corporateFreeText, corporateToProfile } from "@/components/advisor/CorporateServicesFields";
 import { containsProfanity, PROFANITY_MESSAGE } from "@/lib/profanity";
-import LanguageSelect from "@/components/advisor/LanguageSelect";
 
 
 // Only list what the advisor dashboard actually does today (see
@@ -138,25 +131,19 @@ const latestAllowedDob = () => {
 };
 
 interface FormErrors {
-  corporate?: string;
   dateOfBirth?: string;
   firstName?: string;
   lastName?: string;
   email?: string;
   password?: string;
   phone?: string;
-  bio?: string;
   instagram?: string;
   portfolio?: string;
   profilePhotoFile?: string;
   selfieFile?: string;
   idFile?: string;
   agreeTerms?: string;
-  consultationType?: string;
-  experience?: string;
-  location?: string;
   price?: string;
-  languages?: string;
 }
 
 const BecomeAdvisor = () => {
@@ -181,24 +168,15 @@ const BecomeAdvisor = () => {
     password: "",
     phone: "",
     dateOfBirth: "",
-    experience: "",
-    location: "",
-    bio: "",
-    virtual: false,
-    inPerson: false,
     instagram: "",
     tiktok: "",
     linkedin: "",
     portfolio: "",
     price: "",
-    // Languages (required - at least one)
-    languages: [] as string[],
     // Category selections (optional)
     styleCategories: [] as string[],
     clientFocus: [] as string[],
     useCases: [] as string[],
-    // Corporate / B2B (optional)
-    corporate: EMPTY_CORPORATE,
     // Profile photo for step 2
     profilePhotoFile: null as File | null,
     profilePhotoPreview: "",
@@ -224,9 +202,6 @@ const BecomeAdvisor = () => {
         case 'password':
           passwordSchema.parse(value);
           break;
-        case 'bio':
-          bioSchema.parse(value);
-          break;
         case 'instagram':
           instagramSchema.parse(value);
           break;
@@ -250,15 +225,11 @@ const BecomeAdvisor = () => {
     if (!canProceed()) {
       // Shows the specific missing field (rate) or the terms reminder.
       const priceNum = parseFloat(formData.price);
-      const corpError = corporateError(formData.corporate);
-      if (corpError) setErrors((prev) => ({ ...prev, corporate: corpError }));
       toast({
         title: "Almost there",
         description: !formData.price || isNaN(priceNum) || priceNum < MIN_HOURLY_RATE
           ? `Please set an hourly rate (minimum $${MIN_HOURLY_RATE}/hour).`
-          : corpError
-            ? corpError
-            : "Please agree to the Advisor Terms to submit your application.",
+          : "Please agree to the Advisor Terms to submit your application.",
         variant: "destructive",
       });
       return;
@@ -438,28 +409,25 @@ const BecomeAdvisor = () => {
         dateOfBirth: formData.dateOfBirth || null,
         profile: {
           full_name: `${formData.firstName.trim()} ${formData.lastName.trim()}`,
-          bio: formData.bio.trim(),
           instagram_url: instagramHandle,
-          virtual_available: formData.virtual,
-          in_person_available: formData.inPerson,
-          location: formData.location.trim(),
-          experience_years: formData.experience === "10+" ? 10 : parseInt(formData.experience.split("-")[0]) || null,
+          // Defaults until the advisor finishes account setup in Settings
+          // (bio, location, experience, languages, session types, corporate).
+          virtual_available: true,
+          in_person_available: false,
           price_per_session: parseFloat(formData.price) || null,
-          languages: formData.languages,
           style_tags: formData.styleCategories,
           target_demographics: formData.clientFocus,
           use_cases: formData.useCases,
-          ...(formData.corporate.offersCorporate ? corporateToProfile(formData.corporate) : {}),
         },
         application: {
           first_name: formData.firstName.trim(),
           last_name: formData.lastName.trim(),
           phone: formData.phone || null,
           specialty: formData.clientFocus.slice(0, 3).join(", ") || "Style Consultant",
-          experience: formData.experience?.trim() || null,
-          bio: formData.bio.trim(),
-          virtual: formData.virtual,
-          in_person: formData.inPerson,
+          experience: null,
+          bio: "", // column is NOT NULL; the bio is added later in Settings
+          virtual: true,
+          in_person: false,
           instagram: instagramHandle,
           tiktok: formData.tiktok?.trim() || null,
           linkedin: formData.linkedin?.trim() || null,
@@ -558,23 +526,6 @@ const BecomeAdvisor = () => {
         stepErrors.email = validateField('email', formData.email);
         stepErrors.password = validateField('password', formData.password);
       }
-      stepErrors.bio = validateField('bio', formData.bio);
-      
-      // Validate consultation type - at least one must be selected
-      if (!formData.virtual && !formData.inPerson) {
-        stepErrors.consultationType = "Please select at least one consultation type";
-      }
-      
-      // Validate experience
-      if (!formData.experience) {
-        stepErrors.experience = "Please select your experience level";
-      }
-      
-      // Validate location
-      if (!formData.location || formData.location.trim().length < 2) {
-        stepErrors.location = "Location is required";
-      }
-      
       // Validate phone number - required for advisors
       if (!formData.phone || formData.phone.trim().length < 5) {
         stepErrors.phone = "Phone number is required";
@@ -582,15 +533,10 @@ const BecomeAdvisor = () => {
 
       // Advisors must be 18 or older
       stepErrors.dateOfBirth = dobError(formData.dateOfBirth);
-      
-      // Validate languages - at least one required
-      if (!formData.languages || formData.languages.length === 0) {
-        stepErrors.languages = "Please select at least one language";
-      }
 
-      // No offensive language in anything shown on the profile
-      if (containsProfanity(formData.firstName, formData.lastName, formData.bio, formData.location, corporateFreeText(formData.corporate))) {
-        stepErrors.bio = PROFANITY_MESSAGE;
+      // No offensive language in the name shown on the profile
+      if (containsProfanity(formData.firstName, formData.lastName)) {
+        stepErrors.lastName = PROFANITY_MESSAGE;
       }
     } else if (currentStep === 2) {
       stepErrors.instagram = validateField('instagram', formData.instagram);
@@ -670,13 +616,10 @@ const BecomeAdvisor = () => {
       case 1:
         return formData.firstName && formData.lastName &&
                (authUser || (formData.email && formData.password)) &&
-               formData.bio && formData.experience && formData.location &&
                formData.phone && formData.phone.trim().length >= 5 &&
                !dobError(formData.dateOfBirth) &&
-               formData.languages && formData.languages.length > 0 &&
-               (formData.virtual || formData.inPerson) &&
                !errors.firstName && !errors.lastName && !errors.email && !errors.password &&
-               !errors.bio && !errors.experience && !errors.location && !errors.phone && !errors.languages;
+               !errors.phone;
       case 2:
         // Require profile photo AND instagram
         return formData.instagram && formData.profilePhotoPreview && !errors.instagram && !errors.portfolio;
@@ -684,7 +627,7 @@ const BecomeAdvisor = () => {
         return getVerificationError() === null;
       case 4: {
         const priceNum = parseFloat(formData.price);
-        return formData.agreeTerms && formData.price && !isNaN(priceNum) && priceNum >= MIN_HOURLY_RATE && !corporateError(formData.corporate);
+        return formData.agreeTerms && formData.price && !isNaN(priceNum) && priceNum >= MIN_HOURLY_RATE;
       }
       default:
         return false;
@@ -808,24 +751,6 @@ const BecomeAdvisor = () => {
               </motion.div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Pricing plans */}
-      <section className="section-y-sm bg-background" aria-labelledby="advisor-pricing-heading">
-        <div className="container mx-auto px-6 lg:px-8 max-w-6xl">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <h2 id="advisor-pricing-heading" className="font-serif text-3xl mb-4">Simple pricing. Start free.</h2>
-            <p className="font-sans text-muted-foreground">
-              Everyone starts on Pay as you go. As you get busy, a monthly plan lowers your fee and adds more
-              support and visibility. Your dashboard tells you when switching would save you money.
-            </p>
-          </div>
-          <PlanComparison />
-          <p className="mt-4 text-sm text-center text-muted-foreground">
-            Example: on a $100 session you keep $85 on Pay as you go, $88 on Growth or $91 on Pro. Full details in the{" "}
-            <Link to="/advisor-agreement" className="text-gold hover:underline">Advisor Agreement</Link>.
-          </p>
         </div>
       </section>
 
@@ -1009,115 +934,6 @@ const BecomeAdvisor = () => {
                         <p className="text-xs text-destructive">{errors.dateOfBirth}</p>
                       )}
                     </div>
-
-                    <ExperienceSelect
-                      value={formData.experience}
-                      onChange={(value) => {
-                        setFormData({ ...formData, experience: value });
-                        setErrors((prev) => ({ ...prev, experience: undefined }));
-                      }}
-                      error={errors.experience}
-                    />
-
-                    <div className="space-y-2">
-                      <Label htmlFor="location">Location *</Label>
-                      <GooglePlacesAutocomplete
-                        id="location"
-                        citiesOnly
-                        value={formData.location}
-                        onChange={(value) => {
-                          setFormData((prev) => ({ ...prev, location: value }));
-                          setErrors((prev) => ({ ...prev, location: undefined }));
-                        }}
-                        onSelect={() => {}}
-                        placeholder="Enter your city"
-                        error={!!errors.location}
-                      />
-                      {errors.location && (
-                        <p className="text-xs text-destructive">{errors.location}</p>
-                      )}
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="bio">Tell Us About Yourself *</Label>
-                      <Textarea
-                        id="bio"
-                        name="bio"
-                        placeholder="Describe your background, style philosophy, and what makes you unique..."
-                        rows={5}
-                        value={formData.bio}
-                        onChange={handleInputChange}
-                        className={errors.bio ? "border-destructive" : ""}
-                        required
-                      />
-                      {errors.bio && (
-                        <p className="text-xs text-destructive">{errors.bio}</p>
-                      )}
-                      <p className="text-xs text-muted-foreground">{formData.bio.length}/2000 characters</p>
-                    </div>
-
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <Label>Consultation Types *</Label>
-                        {errors.consultationType && (
-                          <span className="text-xs text-destructive flex items-center gap-1">
-                            <AlertCircle className="w-3 h-3" />
-                            {errors.consultationType}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex flex-col gap-3">
-                        <div className="flex items-center space-x-2">
-                          <Checkbox
-                            id="virtual"
-                            checked={formData.virtual}
-                            onCheckedChange={(checked) => {
-                              setFormData({ ...formData, virtual: checked as boolean });
-                              setErrors((prev) => ({ ...prev, consultationType: undefined }));
-                            }}
-                          />
-                          <Label htmlFor="virtual" className="font-normal cursor-pointer">
-                            Virtual Consultations
-                          </Label>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <Checkbox
-                            id="inPerson"
-                            checked={formData.inPerson}
-                            onCheckedChange={(checked) => {
-                              setFormData({ ...formData, inPerson: checked as boolean });
-                              setErrors((prev) => ({ ...prev, consultationType: undefined }));
-                            }}
-                          />
-                          <Label htmlFor="inPerson" className="font-normal cursor-pointer">
-                            In-Person Consultations
-                          </Label>
-                        </div>
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        Select at least one. You can adjust your consultation types later from your dashboard.
-                      </p>
-                    </div>
-
-                    <LanguageSelect
-                      selected={formData.languages}
-                      onChange={(languages) => {
-                        setFormData({ ...formData, languages });
-                        setErrors((prev) => ({ ...prev, languages: undefined }));
-                      }}
-                      error={errors.languages}
-                      required
-                    />
-
-                    {/* Corporate / B2B - Optional */}
-                    <CorporateServicesFields
-                      value={formData.corporate}
-                      onChange={(corporate) => {
-                        setFormData({ ...formData, corporate });
-                        setErrors((prev) => ({ ...prev, corporate: undefined }));
-                      }}
-                      showRates={false}
-                    />
                   </motion.div>
                 )}
 
@@ -1450,6 +1266,20 @@ const BecomeAdvisor = () => {
                     transition={{ duration: 0.3 }}
                     className="space-y-6"
                   >
+                    {/* Plans (only shown here, at the last step) */}
+                    <div>
+                      <h3 className="font-serif text-2xl font-normal mb-2 text-center">Simple pricing. Start free.</h3>
+                      <p className="font-sans text-sm text-muted-foreground text-center max-w-2xl mx-auto mb-6">
+                        Everyone starts on Pay as you go. As you get busy, a monthly plan lowers your fee and adds more
+                        support and visibility. Your dashboard tells you when switching would save you money.
+                      </p>
+                      <PlanComparison />
+                      <p className="mt-4 text-sm text-center text-muted-foreground">
+                        Example: on a $100 session you keep $85 on Pay as you go, $88 on Growth or $91 on Pro. Full details in the{" "}
+                        <Link to="/advisor-agreement" target="_blank" className="text-gold hover:underline">Advisor Agreement</Link>.
+                      </p>
+                    </div>
+
                     {/* Pricing Section */}
                     <div className="bg-gold/5 border border-gold/20 rounded-lg p-6">
                       <h3 className="font-serif text-lg font-normal mb-4">Set Your Pricing</h3>
@@ -1461,18 +1291,6 @@ const BecomeAdvisor = () => {
                         }}
                         error={errors.price}
                       />
-                      {formData.corporate.offersCorporate && (
-                        <div className="mt-6 border-t border-gold/20 pt-6">
-                          <CorporateRatesFields
-                            value={formData.corporate}
-                            onChange={(corporate) => {
-                              setFormData({ ...formData, corporate });
-                              setErrors((prev) => ({ ...prev, corporate: undefined }));
-                            }}
-                            error={errors.corporate}
-                          />
-                        </div>
-                      )}
                       <p className="text-xs text-muted-foreground mt-4">
                         You can adjust your pricing anytime from your dashboard settings.
                       </p>
@@ -1495,33 +1313,8 @@ const BecomeAdvisor = () => {
                           <p className="font-medium">{formData.clientFocus.length > 0 ? formData.clientFocus.slice(0, 3).join(", ") : "Not specified"}</p>
                         </div>
                         <div>
-                          <span className="text-muted-foreground">Experience:</span>
-                          <p className="font-medium">{formData.experience} years</p>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">Corporate / B2B:</span>
-                          <p className="font-medium">
-                            {formData.corporate.offersCorporate
-                              ? formData.corporate.services.join(", ") || "Yes"
-                              : "No"}
-                          </p>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">Location:</span>
-                          <p className="font-medium">{formData.location}</p>
-                        </div>
-                        <div>
                           <span className="text-muted-foreground">Instagram:</span>
                           <p className="font-medium">{formData.instagram}</p>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">Session Types:</span>
-                          <p className="font-medium">
-                            {[
-                              formData.virtual && "Virtual",
-                              formData.inPerson && "In-Person"
-                            ].filter(Boolean).join(", ")}
-                          </p>
                         </div>
                       </div>
 

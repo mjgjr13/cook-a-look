@@ -33,6 +33,7 @@ import { useProfile } from "@/hooks/useProfile";
 
 import CategorySelect, { CLIENT_FOCUS_OPTIONS, USE_CASE_OPTIONS, STYLE_CATEGORY_OPTIONS } from "@/components/advisor/CategorySelect";
 import LanguageSelect from "@/components/advisor/LanguageSelect";
+import ExperienceSelect, { experienceFromYears, yearsFromExperience } from "@/components/advisor/ExperienceSelect";
 import ConciergeMemoryCard from "@/components/profile/ConciergeMemoryCard";
 import { containsProfanity, PROFANITY_MESSAGE } from "@/lib/profanity";
 import { MIN_HOURLY_RATE } from "@/lib/fees";
@@ -178,6 +179,7 @@ interface Profile {
   portfolio_url: string;
   portfolio_images: string[];
   languages: string[];
+  experience_years?: number | null;
   style_tags: string[];
   target_demographics: string[];
   use_cases: string[];
@@ -303,6 +305,7 @@ const AccountSettings = () => {
         portfolio_url: profile.portfolio_url,
         portfolio_images: profile.portfolio_images,
         languages: profile.languages,
+        ...(profile.is_advisor ? { experience_years: profile.experience_years ?? null } : {}),
         style_tags: profile.style_tags,
         target_demographics: profile.target_demographics,
         use_cases: profile.use_cases,
@@ -588,6 +591,14 @@ const AccountSettings = () => {
                       );
                     })()}
                   </div>
+
+                  <Separator />
+
+                  <ExperienceSelect
+                    value={experienceFromYears(profile?.experience_years)}
+                    onChange={(value) => updateProfile("experience_years", yearsFromExperience(value))}
+                    required={false}
+                  />
 
                   <Separator />
 

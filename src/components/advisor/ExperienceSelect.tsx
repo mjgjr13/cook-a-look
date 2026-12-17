@@ -11,6 +11,7 @@ interface ExperienceSelectProps {
   value: string;
   onChange: (value: string) => void;
   error?: string;
+  required?: boolean;
 }
 
 const EXPERIENCE_OPTIONS = [
@@ -19,10 +20,10 @@ const EXPERIENCE_OPTIONS = [
   { value: "10+", label: "10+ years" },
 ];
 
-const ExperienceSelect = ({ value, onChange, error }: ExperienceSelectProps) => {
+const ExperienceSelect = ({ value, onChange, error, required = true }: ExperienceSelectProps) => {
   return (
     <div className="space-y-2">
-      <Label htmlFor="experience">Years of Experience *</Label>
+      <Label htmlFor="experience">Years of Experience{required ? " *" : ""}</Label>
       <Select value={value} onValueChange={onChange}>
         <SelectTrigger 
           id="experience" 
@@ -42,5 +43,11 @@ const ExperienceSelect = ({ value, onChange, error }: ExperienceSelectProps) => 
     </div>
   );
 };
+
+// experience_years is stored as a number (1, 5 or 10); map it to the select's options.
+export const experienceFromYears = (years: number | null | undefined): string =>
+  !years ? "" : years >= 10 ? "10+" : years >= 5 ? "5-10" : "1-5";
+export const yearsFromExperience = (value: string): number | null =>
+  value === "10+" ? 10 : parseInt(value.split("-")[0]) || null;
 
 export default ExperienceSelect;

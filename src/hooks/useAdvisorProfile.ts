@@ -25,6 +25,7 @@ export interface ProfileCompletionStatus {
   hasAvatar: boolean;
   hasPrice: boolean;
   hasBio: boolean;
+  hasDetails: boolean;
   hasAvailability: boolean;
   hasPortfolio: boolean;
   isComplete: boolean;
@@ -60,6 +61,8 @@ export const useAdvisorProfile = (): UseAdvisorProfileResult => {
     full_name: string | null;
     price_per_session: number | null;
     bio: string | null;
+    location?: string | null;
+    languages?: string[] | null;
     portfolio_images?: string[] | null;
   } | null>(null);
   const [pendingBookingsCount, setPendingBookingsCount] = useState(0);
@@ -88,7 +91,7 @@ export const useAdvisorProfile = (): UseAdvisorProfileResult => {
           .maybeSingle(),
         supabase
           .from("profiles")
-          .select("id, avatar_url, full_name, price_per_session, bio, portfolio_images")
+          .select("id, avatar_url, full_name, price_per_session, bio, location, languages, portfolio_images")
           .eq("user_id", user.id)
           .maybeSingle(),
       ]);
@@ -149,6 +152,11 @@ export const useAdvisorProfile = (): UseAdvisorProfileResult => {
     hasAvatar: Boolean(userProfile?.avatar_url && userProfile.avatar_url.trim() !== ""),
     hasPrice: Boolean(userProfile?.price_per_session && userProfile.price_per_session > 0),
     hasBio: Boolean(userProfile?.bio && userProfile.bio.trim().length > 0),
+    // Filled in after sign-up, in Settings: bio, location and at least one language.
+    hasDetails:
+      Boolean(userProfile?.bio && userProfile.bio.trim().length > 0) &&
+      Boolean(userProfile?.location && userProfile.location.trim().length > 0) &&
+      (userProfile?.languages?.length ?? 0) > 0,
     hasAvailability: Boolean(advisorProfile?.availability_set) || availabilityWindowCount > 0,
     hasPortfolio: (userProfile?.portfolio_images?.length ?? 0) > 0,
     isComplete: false,
@@ -159,7 +167,7 @@ export const useAdvisorProfile = (): UseAdvisorProfileResult => {
   completionStatus.completedSteps = [
     completionStatus.hasAvatar,
     completionStatus.hasPrice,
-    completionStatus.hasBio,
+    completionStatus.hasDetails,
     completionStatus.hasAvailability,
     completionStatus.hasPortfolio,
   ].filter(Boolean).length;
