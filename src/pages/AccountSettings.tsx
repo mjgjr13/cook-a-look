@@ -504,8 +504,10 @@ const AccountSettings = () => {
                         id="price"
                         type="number"
                         min={MIN_HOURLY_RATE}
+                        step={1}
                         value={profile?.price_per_session || ""}
-                        onChange={(e) => updateProfile("price_per_session", parseInt(e.target.value))}
+                        // Whole dollars only (no cents).
+                        onChange={(e) => updateProfile("price_per_session", parseInt(e.target.value, 10) || 0)}
                       />
                       {profile?.price_per_session && profile.price_per_session > 0 && (
                         <p className="text-sm text-muted-foreground">

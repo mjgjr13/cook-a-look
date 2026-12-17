@@ -19,18 +19,20 @@ const PricingInput = ({ value, onChange, error }: PricingInputProps) => {
       <div className="space-y-2">
         <Label htmlFor="price">Your Hourly Rate *</Label>
         <p className="text-sm text-muted-foreground">
-          Set the hourly rate clients will pay. Clients can book 1, 2, or 3 hours per session. Minimum ${MIN_HOURLY_RATE}. You can adjust this anytime.
+          Set the hourly rate clients will pay. Clients can book 1, 2, or 3 hours per session. Any whole-dollar amount from ${MIN_HOURLY_RATE} up (no cents). You can adjust this anytime.
         </p>
         <div className="relative">
           <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             id="price"
-            type="number"
-            min={MIN_HOURLY_RATE}
-            max="100000"
-            step="5"
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            autoComplete="off"
+            maxLength={6}
             value={value}
-            onChange={(e) => onChange(e.target.value)}
+            // Whole dollars only: drop anything that isn't a digit (no decimals).
+            onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))}
             placeholder="100"
             className={`pl-10 ${error ? "border-destructive" : ""}`}
           />

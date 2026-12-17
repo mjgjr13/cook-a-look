@@ -107,6 +107,11 @@ const steps = [
   { number: 4, title: "Review & Pricing" },
 ];
 
+// Hourly rate: any whole-dollar amount from the minimum up (no cents).
+const isValidRate = (price: string): boolean =>
+  /^\d+$/.test(price) && parseInt(price, 10) >= MIN_HOURLY_RATE;
+const RATE_MESSAGE = `Please set a whole-dollar hourly rate of at least $${MIN_HOURLY_RATE} (no cents).`;
+
 // Advisors must be adults. Age in whole years from a YYYY-MM-DD date of birth.
 const MIN_ADVISOR_AGE = 18;
 const ageFromDob = (dob: string): number | null => {
@@ -228,17 +233,28 @@ const BecomeAdvisor = () => {
     e.preventDefault();
     if (!canProceed()) {
       // Shows the specific missing field (rate) or the terms reminder.
-      const priceNum = parseFloat(formData.price);
+      if (!isValidRate(formData.price)) setErrors((prev) => ({ ...prev, price: RATE_MESSAGE }));
       toast({
         title: "Almost there",
-        description: !formData.price || isNaN(priceNum) || priceNum < MIN_HOURLY_RATE
-          ? `Please set an hourly rate (minimum $${MIN_HOURLY_RATE}/hour).`
+        description: !isValidRate(formData.price)
+          ? RATE_MESSAGE
           : "Please agree to the Advisor Terms to submit your application.",
         variant: "destructive",
       });
       return;
     }
     
+    // New accounts must pass the "are you human?" check first. Without a token
+    // Supabase rejects the sign-up with a technical error.
+    if (!authUser && !captchaToken) {
+      toast({
+        title: "One more check",
+        description: "Please wait for the security check above the Submit button to finish, then try again.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     // Password is only needed to create a new account - skip if already signed in
     if (!authUser) {
       const passwordError = validateField('password', formData.password);
@@ -420,7 +436,7 @@ const BecomeAdvisor = () => {
           // (bio, location, experience, languages, session types, corporate).
           virtual_available: true,
           in_person_available: false,
-          price_per_session: parseFloat(formData.price) || null,
+          price_per_session: parseInt(formData.price, 10) || null,
           style_tags: formData.styleCategories,
           target_demographics: formData.clientFocus,
           use_cases: formData.useCases,
@@ -586,9 +602,8 @@ const BecomeAdvisor = () => {
       if (!formData.profilePhotoPreview) {
         stepErrors.profilePhotoFile = "Profile photo is required";
       }
-      const priceNum = parseFloat(formData.price);
-      if (!formData.price || isNaN(priceNum) || priceNum < MIN_HOURLY_RATE) {
-        stepErrors.price = `Please set an hourly rate (minimum $${MIN_HOURLY_RATE}/hour)`;
+      if (!isValidRate(formData.price)) {
+        stepErrors.price = RATE_MESSAGE;
       }
     }
 
@@ -647,10 +662,8 @@ const BecomeAdvisor = () => {
         return formData.instagram && formData.profilePhotoPreview && !errors.instagram && !errors.portfolio;
       case 3:
         return getVerificationError() === null;
-      case 4: {
-        const priceNum = parseFloat(formData.price);
-        return formData.agreeTerms && formData.price && !isNaN(priceNum) && priceNum >= MIN_HOURLY_RATE;
-      }
+      case 4:
+        return formData.agreeTerms && isValidRate(formData.price);
       default:
         return false;
     }
