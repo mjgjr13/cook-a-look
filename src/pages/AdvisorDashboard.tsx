@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Layout from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,6 +30,8 @@ import AdvisorOnboardingModal from "@/components/advisor/AdvisorOnboardingModal"
 import FinishSetupPromptModal from "@/components/advisor/FinishSetupPromptModal";
 import ProfileCompletionCard from "@/components/advisor/ProfileCompletionCard";
 import NewAdvisorSetupCard from "@/components/advisor/NewAdvisorSetupCard";
+import PlanCheckoutPrompt from "@/components/advisor/PlanCheckoutPrompt";
+import type { AdvisorPlanId } from "@/lib/fees";
 import PayoutSetupCard from "@/components/advisor/PayoutSetupCard";
 import PendingLocationApprovals from "@/components/advisor/PendingLocationApprovals";
 import PendingBookingRequests from "@/components/advisor/PendingBookingRequests";
@@ -64,6 +66,7 @@ interface Booking {
 }
 
 const AdvisorDashboard = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { profile, roles, isLoading: profileLoading, refetch } = useProfile();
@@ -232,6 +235,15 @@ const AdvisorDashboard = () => {
   const isPending = roles.isPendingAdvisor;
   const isApproved = roles.isApprovedAdvisor;
 
+  // ?plan=growth|pro: they picked a paid plan at sign-up (before they could pay).
+  const planParam = searchParams.get("plan");
+  const signupPlan: AdvisorPlanId | null = planParam === "growth" || planParam === "pro" ? planParam : null;
+  const clearSignupPlan = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete("plan");
+    setSearchParams(next, { replace: true });
+  };
+
   return (
     <Layout>
       {activeVideoBooking && (
@@ -265,8 +277,10 @@ const AdvisorDashboard = () => {
         />
       )}
 
+      <PlanCheckoutPrompt plan={signupPlan} onClose={clearSignupPlan} />
+
       <FinishSetupPromptModal
-        isOpen={showFinishSetupModal}
+        isOpen={showFinishSetupModal && !signupPlan}
         onClose={() => setShowFinishSetupModal(false)}
         completionStatus={completionStatus}
         isPending={roles.isPendingAdvisor}

@@ -11,28 +11,61 @@ interface Props {
   currentPlan?: AdvisorPlanId;
   /** Optional button under each plan (dashboard only). */
   renderAction?: (planId: AdvisorPlanId) => React.ReactNode;
+  /** Makes the plans pickable (sign-up): the chosen plan and what to do on a pick. */
+  selectedPlan?: AdvisorPlanId;
+  onSelect?: (planId: AdvisorPlanId) => void;
 }
 
 // The three advisor plans side by side: fee, monthly price, who it suits and
 // what it includes. On the dashboard it also shows what the advisor's last 30
 // days would have cost on each plan.
-const PlanComparison = ({ revenue, currentPlan, renderAction }: Props) => {
+const PlanComparison = ({ revenue, currentPlan, renderAction, selectedPlan, onSelect }: Props) => {
   const best = revenue !== undefined ? cheapestPlan(revenue) : null;
+  const selectable = !!onSelect;
 
   return (
     <div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div
+        className="grid grid-cols-1 md:grid-cols-3 gap-4"
+        {...(selectable ? { role: "radiogroup", "aria-label": "Choose your plan" } : {})}
+      >
         {ADVISOR_PLANS.map((plan) => {
           const isBest = best?.id === plan.id;
           const isCurrent = plan.id === currentPlan;
+          const isSelected = selectable && plan.id === selectedPlan;
           return (
             <div
               key={plan.id}
-              className={`flex flex-col border p-5 bg-background ${isBest ? "border-gold ring-1 ring-gold" : "border-border"}`}
+              {...(selectable
+                ? {
+                    role: "radio",
+                    "aria-checked": isSelected,
+                    tabIndex: isSelected || (!selectedPlan && plan.id === "payg") ? 0 : -1,
+                    onClick: () => onSelect!(plan.id),
+                    onKeyDown: (e: React.KeyboardEvent) => {
+                      if (e.key === " " || e.key === "Enter") {
+                        e.preventDefault();
+                        onSelect!(plan.id);
+                      }
+                    },
+                  }
+                : {})}
+              className={`flex flex-col border p-5 bg-background transition-colors ${
+                isSelected || isBest ? "border-gold ring-1 ring-gold" : "border-border"
+              } ${selectable ? "cursor-pointer hover:border-gold/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold" : ""}`}
             >
               <div className="flex items-center justify-between gap-2 min-h-6">
                 <h3 className="font-serif text-lg">{plan.name}</h3>
-                {isCurrent ? (
+                {selectable ? (
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-5 w-5 items-center justify-center rounded-full border ${
+                      isSelected ? "border-gold bg-gold text-white" : "border-border"
+                    }`}
+                  >
+                    {isSelected && <Check className="w-3 h-3" />}
+                  </span>
+                ) : isCurrent ? (
                   <span className="text-[11px] uppercase tracking-wider text-muted-foreground">Your plan</span>
                 ) : isBest ? (
                   <span className="text-[11px] uppercase tracking-wider text-gold">Cheapest for you</span>

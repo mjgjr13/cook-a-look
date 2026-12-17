@@ -32,7 +32,8 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import PlanComparison from "@/components/advisor/PlanComparison";
-import { MIN_HOURLY_RATE } from "@/lib/fees";
+import { MIN_HOURLY_RATE, planById, type AdvisorPlanId } from "@/lib/fees";
+import { startPlanCheckout } from "@/components/advisor/PlanCheckoutPrompt";
 import { getBrowserTimezone } from "@/hooks/useTimezone";
 import { useAuth } from "@/contexts/AuthContext";
 import { 
@@ -160,6 +161,9 @@ const BecomeAdvisor = () => {
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const turnstileRef = useRef<TurnstileHandle>(null);
   const [showPassword, setShowPassword] = useState(false);
+  // Plan picked at step 4. Growth/Pro go to Stripe Checkout once the application is saved.
+  const [selectedPlan, setSelectedPlan] = useState<AdvisorPlanId>("payg");
+  const paidPlan = selectedPlan !== "payg" ? planById(selectedPlan) : null;
   const [errors, setErrors] = useState<FormErrors>({});
   const [formData, setFormData] = useState({
     firstName: "",
@@ -306,7 +310,9 @@ const BecomeAdvisor = () => {
           password: formData.password,
           options: {
             ...(captchaToken ? { captchaToken } : {}),
-            emailRedirectTo: `${window.location.origin}/advisor`,
+            // A paid plan can only be bought once signed in, so the confirmation
+            // link brings them back to the dashboard with a "start your plan" prompt.
+            emailRedirectTo: `${window.location.origin}/advisor${paidPlan ? `?plan=${selectedPlan}` : ""}`,
             data: {
               full_name: `${formData.firstName.trim()} ${formData.lastName.trim()}`,
               timezone: getBrowserTimezone(),
@@ -453,6 +459,22 @@ const BecomeAdvisor = () => {
         });
       } catch (emailErr) {
         console.error("Failed to send confirmation email:", emailErr);
+      }
+
+      if (paidPlan) {
+        try {
+          await startPlanCheckout(selectedPlan);
+          return; // leaving for Stripe's payment page
+        } catch (planErr) {
+          console.error("Plan checkout failed:", planErr);
+          toast({
+            title: "Application received",
+            description: `We couldn't open the payment page for ${paidPlan.name}. You can start it from Earnings.`,
+            variant: "destructive",
+          });
+          navigate("/advisor/earnings");
+          return;
+        }
       }
 
       toast({
@@ -688,6 +710,7 @@ const BecomeAdvisor = () => {
             <p className="mt-3 text-muted-foreground">
               Click it and you'll go straight to your advisor dashboard, where you can finish your profile while
               we review your application.
+              {paidPlan && ` You'll then be asked to add your card to start your ${paidPlan.name} plan.`}
             </p>
             <p className="mt-6 text-sm text-muted-foreground">
               Can't find it? Check your spam folder, or email{" "}
@@ -723,34 +746,6 @@ const BecomeAdvisor = () => {
               Built for style creators and stylists, by video or in person.
             </p>
           </motion.div>
-        </div>
-      </section>
-
-      {/* Benefits Section */}
-      <section className="section-y-sm bg-card" aria-labelledby="advisor-benefits-heading">
-        <div className="container mx-auto px-6 lg:px-8">
-          <h2 id="advisor-benefits-heading" className="sr-only">Benefits of becoming a Cook A Look advisor</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {benefits.map((benefit, index) => (
-              <motion.div
-                key={benefit.title}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                className="text-center"
-              >
-                <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-background border border-border mb-4">
-                  <benefit.icon className="w-6 h-6 text-gold" />
-                </div>
-                <h3 className="font-serif text-lg font-normal mb-2">
-                  {benefit.title}
-                </h3>
-                <p className="font-sans text-sm text-muted-foreground">
-                  {benefit.description}
-                </p>
-              </motion.div>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -1273,10 +1268,15 @@ const BecomeAdvisor = () => {
                         Everyone starts on Pay as you go. As you get busy, a monthly plan lowers your fee and adds more
                         support and visibility. Your dashboard tells you when switching would save you money.
                       </p>
-                      <PlanComparison />
+                      <PlanComparison selectedPlan={selectedPlan} onSelect={setSelectedPlan} />
                       <p className="mt-4 text-sm text-center text-muted-foreground">
                         Example: on a $100 session you keep $85 on Pay as you go, $88 on Growth or $91 on Pro. Full details in the{" "}
                         <Link to="/advisor-agreement" target="_blank" className="text-gold hover:underline">Advisor Agreement</Link>.
+                      </p>
+                      <p className="mt-3 text-sm text-center font-medium" aria-live="polite">
+                        {paidPlan
+                          ? `${paidPlan.name}: $${paidPlan.monthlyUsd}/month. After you submit, you'll add your card on our secure payment page (Stripe).`
+                          : "Pay as you go: nothing to pay now. You can switch plans any time from your dashboard."}
                       </p>
                     </div>
 
@@ -1405,12 +1405,46 @@ const BecomeAdvisor = () => {
                     size="lg"
                     disabled={isSubmitting}
                   >
-                    {isSubmitting ? "Submitting..." : "Submit Application"}
+                    {isSubmitting ? "Submitting..." : paidPlan ? "Submit & continue to payment" : "Submit Application"}
                   </Button>
                 )}
               </div>
             </form>
           </motion.div>
+        </div>
+      </section>
+
+      {/* Benefits Section */}
+      <section className="section-y-sm bg-card" aria-labelledby="advisor-benefits-heading">
+        <div className="container mx-auto px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <h2 id="advisor-benefits-heading" className="font-serif text-3xl mb-4">How it works</h2>
+            <p className="font-sans text-muted-foreground">
+              Everything you get as a Cook A Look advisor, from your first booking to getting paid.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {benefits.map((benefit, index) => (
+              <motion.div
+                key={benefit.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: index * 0.1 }}
+                className="text-center"
+              >
+                <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-background border border-border mb-4">
+                  <benefit.icon className="w-6 h-6 text-gold" />
+                </div>
+                <h3 className="font-serif text-lg font-normal mb-2">
+                  {benefit.title}
+                </h3>
+                <p className="font-sans text-sm text-muted-foreground">
+                  {benefit.description}
+                </p>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </section>
     </Layout>
